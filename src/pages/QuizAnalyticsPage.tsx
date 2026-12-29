@@ -1,10 +1,9 @@
 import { useState, useMemo } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useRole } from "@/hooks/useRole";
-import { useQuizAnalytics, QuestionStat, Recommendation } from "@/hooks/useQuizAnalytics";
+import { useQuizAnalytics, useQuestionStats, QuestionStat } from "@/hooks/useQuizAnalytics";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
@@ -134,11 +133,11 @@ function QuestionDetailPanel({ stats }: { stats: QuestionStat }) {
 
 export default function QuizAnalyticsPage() {
   const { hasPackPermission } = useRole();
-  const { overview, overviewLoading, moduleStats, moduleStatsLoading, fetchQuestionStats, computeRecommendations } = useQuizAnalytics();
+  const { overview, overviewLoading, moduleStats, moduleStatsLoading, computeRecommendations } = useQuizAnalytics();
   const [expandedModule, setExpandedModule] = useState<string | null>(null);
   const [expandedQuestion, setExpandedQuestion] = useState<string | null>(null);
 
-  const questionStatsQuery = fetchQuestionStats(expandedModule || "");
+  const questionStatsQuery = useQuestionStats(expandedModule || "");
   const questionStats = questionStatsQuery.data || [];
 
   const recommendations = useMemo(() => {

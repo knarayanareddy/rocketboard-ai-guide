@@ -1,8 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { SectionViewer } from "@/components/SectionViewer";
-import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Sparkles, MessageCircle, Wand2, Lightbulb, Play } from "lucide-react";
@@ -33,7 +31,7 @@ const MOCK_SANDBOX_MODULE = {
 };
 
 export default function SandboxModulePage() {
-  const { packId } = useParams();
+  useParams();
   const navigate = useNavigate();
   const [module, setModule] = useState(MOCK_SANDBOX_MODULE);
   const [refineOpen, setRefineOpen] = useState(false);

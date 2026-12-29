@@ -1,6 +1,9 @@
 import yaml from "https://esm.sh/js-yaml@4.1.0";
 import { assessChunkRedaction } from "../_shared/secret-patterns.ts";
-import { parseAndValidateExternalUrl } from "../_shared/external-url-policy.ts";
+import {
+  parseAndValidateExternalUrl,
+  safeFetch,
+} from "../_shared/external-url-policy.ts";
 import {
   checkPackChunkCap,
   getRunCap,
@@ -75,17 +78,21 @@ Deno.serve(async (req) => {
     let specText = spec_content;
     if (spec_url && !specText) {
       // Validate spec_url (SSRF Protection)
+      const specUrlPolicy = {
+        allowedHostSuffixes: [
+          "github.com",
+          "githubusercontent.com",
+          "swagger.io",
+        ],
+        disallowPrivateIPs: true,
+        allowHttps: true,
+      };
       let validatedSpecUrl: string;
       try {
-        validatedSpecUrl = parseAndValidateExternalUrl(spec_url, {
-          allowedHostSuffixes: [
-            "github.com",
-            "githubusercontent.com",
-            "swagger.io",
-          ],
-          disallowPrivateIPs: true,
-          allowHttps: true,
-        });
+        validatedSpecUrl = parseAndValidateExternalUrl(
+          spec_url,
+          specUrlPolicy,
+        );
       } catch (err: any) {
         console.error(
           `[SSRF BLOCK] Invalid OpenAPI spec_url: ${spec_url}`,
@@ -100,7 +107,7 @@ Deno.serve(async (req) => {
         );
       }
 
-      const resp = await fetch(validatedSpecUrl);
+      const resp = await safeFetch(validatedSpecUrl, {}, specUrlPolicy);
       if (!resp.ok) throw new Error(`Failed to fetch spec: ${resp.status}`);
       specText = await resp.text();
     }

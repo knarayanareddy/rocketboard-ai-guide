@@ -5,7 +5,7 @@ import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { PackProvider } from "@/hooks/usePack";
 import { ThemeProvider } from "@/hooks/useTheme";

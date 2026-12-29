@@ -1,7 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import yaml from 'js-yaml';
 import fs from 'fs';
-import path from 'path';
 import { crypto } from 'node:crypto';
 
 const DEBUG = process.env.RAG_EVAL_DEBUG === 'true';
@@ -70,7 +69,6 @@ async function runTest(test: TestCase, suiteDefaults: Suite['defaults'], jwt: st
   const requestId = crypto.randomUUID();
   console.log(`[RUN ] ${test.id}: "${test.name}" (Request ID: ${requestId})`);
 
-  const startTime = Date.now();
 
   try {
     // 1. Retrieve Spans
@@ -126,7 +124,7 @@ async function runTest(test: TestCase, suiteDefaults: Suite['defaults'], jwt: st
     let metrics: any = null;
     for (let i = 0; i < 10; i++) {
         await new Promise(r => setTimeout(r, 1000));
-        const { data, error } = await serviceClient
+        const { data } = await serviceClient
             .from('rag_metrics')
             .select('*')
             .eq('request_id', requestId)

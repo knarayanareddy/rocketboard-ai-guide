@@ -14,8 +14,6 @@ import { useLearnerState } from "@/hooks/useLearnerState";
 import { usePackFromUrl, usePack } from "@/hooks/usePack";
 import { IngestionStatus } from "@/components/IngestionStatus";
 import { useGeneratedModules, GeneratedModuleRow } from "@/hooks/useGeneratedModules";
-import { useSources } from "@/hooks/useSources";
-import { useModulePlan } from "@/hooks/useModulePlan";
 import { useRole } from "@/hooks/useRole";
 import { useModuleDependencies } from "@/hooks/useModuleDependencies";
 import { TrackBadge } from "@/components/TrackBadge";
@@ -106,7 +104,7 @@ function PinnedBookmarksWidget() {
   );
 }
 
-function GeneratedModuleCard({ mod, index, progress, onClick, prereqCheck }: {
+function GeneratedModuleCard({ mod, progress, onClick, prereqCheck }: {
   mod: GeneratedModuleRow;
   index: number;
   progress: number;
@@ -386,7 +384,6 @@ const Index = () => {
     return genStats.moduleProgresses.find((m) => m.mod.module_key === moduleKey)?.pct || 0;
   };
 
-  const effectiveGetProgress = useGenerated ? getGenModuleProgress : getModuleProgress;
   const effectiveTotalSections = useGenerated ? (genStats?.totalSections || 0) : staticTotalSections;
   const effectiveTotalRead = useGenerated ? (genStats?.totalRead || 0) : totalSectionsRead;
   const effectiveCompleted = useGenerated ? (genStats?.completedModules || 0) : staticCompletedModules;
@@ -431,7 +428,6 @@ const Index = () => {
     return null;
   }, [useGenerated, generatedModules, lastOpenedModuleId, genStats, progressData, checkPrerequisitesMet]);
 
-  const hasContent = useGenerated || staticModules.length > 0;
   const showEmptyState = !useGenerated && !modulesLoading;
 
   useEffect(() => {

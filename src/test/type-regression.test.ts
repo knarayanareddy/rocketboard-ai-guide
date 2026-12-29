@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { 
   StableChunkId, 
-  ChunkPK, 
   PackId, 
   asChunkPK 
 } from "../types/brands";
@@ -21,7 +20,7 @@ describe("Type Regression: Branded Identifiers", () => {
 
     // 1) Prove we cannot assign a ChunkPK to a StableChunkId variable
     // @ts-expect-error - ChunkPK is not assignable to StableChunkId
-    const badStable: StableChunkId = asChunkPK(uuid);
+    const _badStable: StableChunkId = asChunkPK(uuid);
 
     // 2) Prove we cannot pass a ChunkPK to a function expecting StableChunkId
     // @ts-expect-error - Expected StableChunkId but got ChunkPK

@@ -4,6 +4,7 @@ import {
   parseAllowedOrigins,
 } from "../_shared/cors.ts";
 import { json, jsonError, readJson } from "../_shared/http.ts";
+import { requireInternal } from "../_shared/authz.ts";
 import { Langfuse } from "npm:langfuse@2";
 
 // Local corsHeaders removed
@@ -14,6 +15,11 @@ Deno.serve(async (req) => {
   if (corsResponse) return corsResponse;
 
   const corsHeaders = buildCorsHeaders(req, allowedOrigins);
+
+  // Internal-only endpoint: webhook / service callers must present X-Rocketboard-Internal
+  // (or a service-role bearer token during the deprecation window).
+  const internal = requireInternal(req, corsHeaders);
+  if (!internal.success) return internal.response;
 
   try {
     const payload = await readJson(req, corsHeaders);
@@ -66,6 +72,6 @@ Deno.serve(async (req) => {
     );
   } catch (err: any) {
     console.error("[sync-feedback] Error:", err.message);
-    return jsonError(500, "internal_error", err.message, {}, corsHeaders);
+    return jsonError(500, "internal_error", "Internal server error", {}, corsHeaders);
   }
 });

@@ -31,7 +31,7 @@ export default function GlossaryPage() {
   const [addTermOpen, setAddTermOpen] = useState(false);
 
   const { glossary: generatedGlossary, glossaryLoading, generateGlossary } = useGeneratedGlossary();
-  const { manualTerms, manualTermsLoading, deleteTerm } = useManualGlossary();
+  const { manualTerms, deleteTerm } = useManualGlossary();
   const { hasPackPermission } = useRole();
   const { tracks: packTracks } = usePackTracks();
 

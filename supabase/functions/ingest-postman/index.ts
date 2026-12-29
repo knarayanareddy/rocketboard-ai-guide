@@ -1,5 +1,8 @@
 import { assessChunkRedaction } from "../_shared/secret-patterns.ts";
-import { parseAndValidateExternalUrl } from "../_shared/external-url-policy.ts";
+import {
+  parseAndValidateExternalUrl,
+  safeFetch,
+} from "../_shared/external-url-policy.ts";
 import {
   checkPackChunkCap,
   getRunCap,
@@ -123,10 +126,15 @@ Deno.serve(async (req) => {
       }
 
       const collId = validatedUrl.replace(/.*\//, "");
-      const resp = await fetch(
+      const resp = await safeFetch(
         `https://api.getpostman.com/collections/${collId}`,
         {
           headers: { "X-API-Key": postman_api_key },
+        },
+        {
+          allowedHosts: ["api.getpostman.com"],
+          disallowPrivateIPs: true,
+          allowHttps: true,
         },
       );
       if (!resp.ok) throw new Error(`Postman API error: ${resp.status}`);

@@ -5,7 +5,6 @@ import { usePack } from "@/hooks/usePack";
 import { useRole } from "@/hooks/useRole";
 import { sendAITask } from "@/lib/ai-client";
 import { buildGenerateModuleEnvelope, buildRefineModuleEnvelope } from "@/lib/envelope-builder";
-import type { EvidenceSpan } from "@/hooks/useEvidenceSpans";
 import { fetchEvidenceSpans } from "@/lib/fetch-spans";
 
 export interface GeneratedSection {
@@ -96,66 +95,6 @@ export function useGeneratedModules() {
     },
     enabled: !!currentPackId,
   });
-
-  // Fetch a single module (latest revision)
-  const fetchModule = (moduleKey: string) => {
-    return useQuery({
-      queryKey: ["generated_module", currentPackId, moduleKey],
-      queryFn: async () => {
-        if (!currentPackId) return null;
-        const { data, error } = await supabase
-          .from("generated_modules")
-          .select("*")
-          .eq("pack_id", currentPackId)
-          .eq("module_key", moduleKey)
-          .order("module_revision", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        if (error) throw error;
-        return data as unknown as GeneratedModuleRow | null;
-      },
-      enabled: !!currentPackId && !!moduleKey,
-    });
-  };
-
-  // Fetch revision history for a module
-  const fetchRevisionHistory = (moduleKey: string) => {
-    return useQuery({
-      queryKey: ["module_revisions", currentPackId, moduleKey],
-      queryFn: async () => {
-        if (!currentPackId) return [];
-        const { data, error } = await supabase
-          .from("generated_modules")
-          .select("id, module_key, module_revision, title, created_at, updated_at")
-          .eq("pack_id", currentPackId)
-          .eq("module_key", moduleKey)
-          .order("module_revision", { ascending: false });
-        if (error) throw error;
-        return (data || []) as { id: string; module_key: string; module_revision: number; title: string; created_at: string; updated_at: string }[];
-      },
-      enabled: !!currentPackId && !!moduleKey,
-    });
-  };
-
-  // Fetch a specific revision
-  const fetchSpecificRevision = (moduleKey: string, revision: number) => {
-    return useQuery({
-      queryKey: ["generated_module_revision", currentPackId, moduleKey, revision],
-      queryFn: async () => {
-        if (!currentPackId) return null;
-        const { data, error } = await supabase
-          .from("generated_modules")
-          .select("*")
-          .eq("pack_id", currentPackId)
-          .eq("module_key", moduleKey)
-          .eq("module_revision", revision)
-          .maybeSingle();
-        if (error) throw error;
-        return data as unknown as GeneratedModuleRow | null;
-      },
-      enabled: !!currentPackId && !!moduleKey && revision > 0,
-    });
-  };
 
   // Generate a module via AI and save to DB
   const generateModule = useMutation({
@@ -381,11 +320,72 @@ export function useGeneratedModules() {
   return {
     modules: modulesQuery.data || [],
     modulesLoading: modulesQuery.isLoading,
-    fetchModule,
-    fetchRevisionHistory,
-    fetchSpecificRevision,
     generateModule,
     refineModule,
     saveManualEdit,
   };
+}
+
+// Fetch a single module (latest revision). Must be called unconditionally at the
+// top level of a component or custom hook.
+export function useGeneratedModule(moduleKey: string) {
+  const { currentPackId } = usePack();
+  return useQuery({
+    queryKey: ["generated_module", currentPackId, moduleKey],
+    queryFn: async () => {
+      if (!currentPackId) return null;
+      const { data, error } = await supabase
+        .from("generated_modules")
+        .select("*")
+        .eq("pack_id", currentPackId)
+        .eq("module_key", moduleKey)
+        .order("module_revision", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return data as unknown as GeneratedModuleRow | null;
+    },
+    enabled: !!currentPackId && !!moduleKey,
+  });
+}
+
+// Fetch revision history for a module.
+export function useModuleRevisionHistory(moduleKey: string) {
+  const { currentPackId } = usePack();
+  return useQuery({
+    queryKey: ["module_revisions", currentPackId, moduleKey],
+    queryFn: async () => {
+      if (!currentPackId) return [];
+      const { data, error } = await supabase
+        .from("generated_modules")
+        .select("id, module_key, module_revision, title, created_at, updated_at")
+        .eq("pack_id", currentPackId)
+        .eq("module_key", moduleKey)
+        .order("module_revision", { ascending: false });
+      if (error) throw error;
+      return (data || []) as { id: string; module_key: string; module_revision: number; title: string; created_at: string; updated_at: string }[];
+    },
+    enabled: !!currentPackId && !!moduleKey,
+  });
+}
+
+// Fetch a specific revision.
+export function useGeneratedModuleRevision(moduleKey: string, revision: number) {
+  const { currentPackId } = usePack();
+  return useQuery({
+    queryKey: ["generated_module_revision", currentPackId, moduleKey, revision],
+    queryFn: async () => {
+      if (!currentPackId) return null;
+      const { data, error } = await supabase
+        .from("generated_modules")
+        .select("*")
+        .eq("pack_id", currentPackId)
+        .eq("module_key", moduleKey)
+        .eq("module_revision", revision)
+        .maybeSingle();
+      if (error) throw error;
+      return data as unknown as GeneratedModuleRow | null;
+    },
+    enabled: !!currentPackId && !!moduleKey && revision > 0,
+  });
 }

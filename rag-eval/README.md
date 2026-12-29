@@ -49,7 +49,7 @@ tests:
    ```
 
 ## CI Integration
-The harness runs automatically on every Pull Request to `main` via `.github/workflows/rag-regression.yml`.
+The harness runs via `.github/workflows/rag-regression.yml` on pull requests to `main` that touch `supabase/functions/ai-task-router/**`, `supabase/migrations/**`, or `rag-eval/**` (and on manual `workflow_dispatch`). It needs these repository secrets: `RAG_EVAL_SUPABASE_URL`, `RAG_EVAL_SUPABASE_ANON_KEY`, `RAG_EVAL_SUPABASE_SERVICE_ROLE_KEY`, `RAG_EVAL_USER_EMAIL`, `RAG_EVAL_USER_PASSWORD`, `RAG_EVAL_PACK_ID`.
 
 ## Safety Rules
 - **No Secrets in Repo**: Always use GitHub Secrets or environment variables.

@@ -10,7 +10,7 @@ import { ProtectedAction } from "@/components/ProtectedAction";
 import { CitationBadge } from "@/components/CitationBadge";
 import { NotesPanel } from "@/components/NotesPanel";
 import { AIErrorDisplay } from "@/components/AIErrorDisplay";
-import { ArrowLeft, Filter, BookOpen, BrainCircuit, Lightbulb, Star, Lock, Sparkles, ChevronDown, ChevronUp, RotateCcw, Loader2, Pencil, History, FileText, Wand2, Eye, EyeOff, AlertTriangle, Info, GitBranch, FolderCode, Dumbbell, MessageCircle, Save, Bot, RefreshCw } from "lucide-react";
+import { ArrowLeft, Filter, BookOpen, BrainCircuit, Lightbulb, Star, Lock, Sparkles, ChevronDown, ChevronUp, RotateCcw, Loader2, Pencil, History, FileText, Wand2, Eye, AlertTriangle, Info, GitBranch, FolderCode, Dumbbell, MessageCircle, Save, Bot, RefreshCw } from "lucide-react";
 import { SectionFeedback } from "@/components/SectionFeedback";
 import { ModuleRating } from "@/components/ModuleRating";
 import { useModuleDependencies } from "@/hooks/useModuleDependencies";
@@ -26,7 +26,7 @@ import { useAudiencePrefs } from "@/hooks/useAudiencePrefs";
 import { usePackTracks } from "@/hooks/usePackTracks";
 import { useTour } from "@/hooks/useTour";
 import { ModuleChatPanel } from "@/components/ModuleChatPanel";
-import { useGeneratedModules, GeneratedModuleRow, GeneratedModuleData, GeneratedSection, ChangeLogEntry } from "@/hooks/useGeneratedModules";
+import { useGeneratedModules, useGeneratedModule, useModuleRevisionHistory, GeneratedModuleData, GeneratedSection, ChangeLogEntry } from "@/hooks/useGeneratedModules";
 import { useGeneratedQuiz } from "@/hooks/useGeneratedQuiz";
 import { useSimplifySection, SimplifiedSection } from "@/hooks/useSimplifySection";
 import { usePack } from "@/hooks/usePack";
@@ -59,7 +59,6 @@ import { useTelemetry } from "@/hooks/useTelemetry";
 import { useContextualHints } from "@/hooks/useContextualHints";
 import { ContextualHintCard } from "@/components/ContextualHintCard";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
 function GeneratedSectionViewer({ section, index, isRead, onMarkRead, savedNote, onSaveNote, onDeleteNote, moduleKey, trackKey }: {
   section: GeneratedSection;
@@ -353,7 +352,7 @@ function QuizRunnerWithTracking({ moduleKey, sectionTitles, ...props }: {
 
 /** Exercises Tab */
 function ExercisesTab({ moduleKey, moduleTitle, moduleDescription }: { moduleKey: string; moduleTitle: string; moduleDescription: string }) {
-  const { exercises, exercisesLoading, mySubmissions, submitExercise, verifyExercise, generateExercises, deleteExercise } = useExercises(moduleKey);
+  const { exercises, exercisesLoading, mySubmissions, submitExercise, verifyExercise, generateExercises } = useExercises(moduleKey);
   const { hasPackPermission } = useRole();
   const [verifyingKey, setVerifyingKey] = useState<string | null>(null);
 
@@ -451,9 +450,9 @@ export default function ModuleView() {
 
   const staticMod = staticModules.find((m) => m.id === moduleId);
 
-  const { fetchModule, fetchRevisionHistory, refineModule, saveManualEdit } = useGeneratedModules();
-  const { data: generatedMod, isLoading: genLoading } = fetchModule(moduleId || "");
-  const { data: revisionHistory } = fetchRevisionHistory(moduleId || "");
+  const { refineModule, saveManualEdit } = useGeneratedModules();
+  const { data: generatedMod, isLoading: genLoading } = useGeneratedModule(moduleId || "");
+  const { data: revisionHistory } = useModuleRevisionHistory(moduleId || "");
 
   const isGenerated = !!generatedMod;
   const moduleData = generatedMod?.module_data;
@@ -1079,7 +1078,7 @@ export default function ModuleView() {
                         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Reflect on what you learned:</p>
                         <ol className="space-y-2 list-decimal list-inside">
                           {moduleData.endcap.reflection_prompts.map((p, i) => (
-                            <li key={i} className="text-sm text-muted-foreground bg-muted/50 rounded-lg p-3">ðŸ’ {p}</li>
+                            <li key={i} className="text-sm text-muted-foreground bg-muted/50 rounded-lg p-3">â€¢ {p}</li>
                           ))}
                         </ol>
                       </div>
@@ -1308,7 +1307,7 @@ export default function ModuleView() {
                       <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Reflect on what you learned:</p>
                       <ul className="space-y-2">
                         {staticMod.endcap.reflection_prompts.map((p, i) => (
-                          <li key={i} className="text-sm text-muted-foreground bg-muted/50 rounded-lg p-3">ðŸ’ {p}</li>
+                          <li key={i} className="text-sm text-muted-foreground bg-muted/50 rounded-lg p-3">â€¢ {p}</li>
                         ))}
                       </ul>
                     </div>

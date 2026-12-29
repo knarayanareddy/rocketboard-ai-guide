@@ -1,5 +1,8 @@
 // @ts-nocheck
-import { parseAndValidateExternalUrl } from "../_shared/external-url-policy.ts";
+import {
+  parseAndValidateExternalUrl,
+  safeFetch,
+} from "../_shared/external-url-policy.ts";
 import { updateHeartbeat } from "../_shared/ingestion-guards.ts";
 import { createTrace, shouldTrace } from "../_shared/telemetry.ts";
 import { json, jsonError, readJson } from "../_shared/http.ts";
@@ -109,7 +112,11 @@ async function fetchGitHubTree(
   if (token) headers.Authorization = `token ${token}`;
   const url =
     `https://api.github.com/repos/${owner}/${repo}/git/trees/HEAD?recursive=1`;
-  const resp = await fetch(url, { headers });
+  const resp = await safeFetch(url, { headers }, {
+    allowedHosts: ["api.github.com"],
+    disallowPrivateIPs: true,
+    allowHttps: true,
+  });
   if (!resp.ok) {
     if (resp.status === 403) throw new Error("GitHub Rate Limit");
     throw new Error(`GitHub Error: ${resp.status}`);

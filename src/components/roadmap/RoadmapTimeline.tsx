@@ -1,8 +1,6 @@
-import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { RoadmapItem, RoadmapPhase, RoadmapItemStatus } from "@/hooks/useRoadmap";
+import { RoadmapItem, RoadmapPhase } from "@/hooks/useRoadmap";
 import { RoadmapItemCard } from "@/components/roadmap/RoadmapItemCard";
-import { Lock, Clock, CheckCircle2, AlertCircle } from "lucide-react";
 
 interface RoadmapTimelineProps {
   items: RoadmapItem[];
@@ -22,7 +20,7 @@ export function RoadmapTimeline({ items, packId, assignmentId }: RoadmapTimeline
   
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      {PHASES.map((phase, idx) => (
+      {PHASES.map((phase) => (
         <div 
           key={phase.id} 
           className="flex flex-col h-full"

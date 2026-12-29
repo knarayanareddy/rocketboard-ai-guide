@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Menu, Settings, LogOut, User, Search } from "lucide-react";
+import { Menu, Settings, LogOut, Search } from "lucide-react";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { useAuth } from "@/hooks/useAuth";
 import { usePack } from "@/hooks/usePack";

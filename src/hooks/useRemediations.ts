@@ -56,8 +56,9 @@ export function useRemediations(packId: string | null) {
         // Fetch module
         // This requires a custom edges/rpc or doing it on client. For simplicity, we fetch it, modify it, then update it.
         const { data: mod } = await supabase.from("generated_modules").select("id, module_data").eq("pack_id", packId).eq("module_key", module_key).single();
+        let modData: any;
         if (mod && mod.module_data) {
-          const modData: any = mod.module_data;
+          modData = mod.module_data;
           if (modData.sections) {
             const secIdx = modData.sections.findIndex((s: any) => s.id === section_id);
             if (secIdx >= 0) {

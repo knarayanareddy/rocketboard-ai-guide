@@ -8,16 +8,15 @@ const __dirname = path.dirname(__filename);
 const FUNCTIONS_DIR = path.resolve(__dirname, '../supabase/functions');
 
 // Functions that are allowed to use SUPABASE_SERVICE_ROLE_KEY without requireUser/requireInternal
-// (e.g., webhooks, background cron jobs)
+// (e.g., webhooks, background cron jobs with explicit fail-closed secret checks)
 const AUTH_GUARD_ALLOWLIST = [
   'github-webhook',
   'check-staleness',
-  'lifecycle-retention-job',
+  'lifecycle-retention-job', // explicit fail-closed CRON_AUTH_TOKEN check
   'process-staleness-queue',
-  'rollup-pack-quality-daily',
-  'sync-feedback-to-langfuse',
+  'rollup-pack-quality-daily', // explicit fail-closed CRON_AUTH_TOKEN / service-role check
   'auto-remediate-module', // System worker
-  'google-oauth-callback' // Auth flow
+  'google-oauth-callback' // OAuth redirect endpoint (no caller auth)
 ];
 
 // Special case: Ingestion functions are allowed to use SERVICE_ROLE_KEY
@@ -42,8 +41,8 @@ const FORBIDDEN_PATTERNS = [
     skipIf: (p) => p.endsWith('.test.ts')
   },
   {
-    pattern: /@supabase\/supabase-js['"]?(?:@latest|@2(?!\.45\.6)|(?![@\w.-]))/i,
-    message: 'Unpinned or non-standard @supabase/supabase-js version. Use @2.45.6 for stability.'
+    pattern: /@supabase\/supabase-js['"]?(?:@latest|@2(?!\.98\.0)|(?![@\w.-]))/i,
+    message: 'Unpinned or non-standard @supabase/supabase-js version. Use @2.98.0 for stability.'
   },
   {
     pattern: /req\.json\(\)/g,
@@ -79,7 +78,7 @@ function auditFile(dirName, filePath, relativePath) {
 
   // Refinement: If it's in rocketboard-mcp, we trust the deno.json pins
   if (filePath.includes('rocketboard-mcp')) {
-    const versionIssueIndex = issues.indexOf('Unpinned or non-standard @supabase/supabase-js version. Use @2.45.6 for stability.');
+    const versionIssueIndex = issues.indexOf('Unpinned or non-standard @supabase/supabase-js version. Use @2.98.0 for stability.');
     if (versionIssueIndex !== -1) {
       issues.splice(versionIssueIndex, 1);
     }

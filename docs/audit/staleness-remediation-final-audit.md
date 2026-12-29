@@ -26,9 +26,9 @@ The project's type system has been brought into 100% alignment with the database
 ## ✅ Final Verification Pass
 The following integration and security tests have been implemented to ensure long-term stability:
 
-1.  **[remediation_visibility.test.ts](file:///Users/macbookprom1pro/.gemini/antigravity/scratch/rocketboard-ai-guide/supabase/functions/__tests__/remediation_visibility.test.ts)**: Confirms RLS visibility for Author roles.
-2.  **[staleness_queue_auth_hardening.test.ts](file:///Users/macbookprom1pro/.gemini/antigravity/scratch/rocketboard-ai-guide/supabase/functions/__tests__/staleness_queue_auth_hardening.test.ts)**: Validates mandatory authentication gates.
-3.  **[staleness_queue_observability.test.ts](file:///Users/macbookprom1pro/.gemini/antigravity/scratch/rocketboard-ai-guide/supabase/functions/__tests__/staleness_queue_observability.test.ts)**: Verifies execution metrics tracking.
-4.  **[verify_remediation_schema.sql](file:///Users/macbookprom1pro/.gemini/antigravity/scratch/rocketboard-ai-guide/scripts/verify_remediation_schema.sql)**: A diagnostic SQL script to confirm final schema integrity.
+1.  **[remediation_visibility.test.ts](../../supabase/functions/__tests__/remediation_visibility.test.ts)**: Confirms RLS visibility for Author roles.
+2.  **[staleness_queue_auth_hardening.test.ts](../../supabase/functions/__tests__/staleness_queue_auth_hardening.test.ts)**: Validates mandatory authentication gates.
+3.  **[staleness_queue_observability.test.ts](../../supabase/functions/__tests__/staleness_queue_observability.test.ts)**: Verifies execution metrics tracking.
+4.  **[verify_remediation_schema.sql](../../scripts/verify_remediation_schema.sql)**: A diagnostic SQL script to confirm final schema integrity.
 
 The staleness and remediation subsystem is now **Production Ready**.

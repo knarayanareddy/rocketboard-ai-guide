@@ -144,11 +144,6 @@ export function SuggestedSources({ existingTypes, onAddSource }: SuggestedSource
     return null;
   }
 
-  const handleDismiss = (type: string) => {
-    const newDismissed = [...dismissed, type];
-    setDismissed(newDismissed);
-    saveDismissed(newDismissed, false);
-  };
 
   const handleDismissAll = () => {
     setDismissedAll(true);

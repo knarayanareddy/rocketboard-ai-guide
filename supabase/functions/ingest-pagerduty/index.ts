@@ -1,4 +1,5 @@
 import { getSourceCredential } from "../_shared/credentials.ts";
+import { safeFetch } from "../_shared/external-url-policy.ts";
 import { assessChunkRedaction } from "../_shared/secret-patterns.ts";
 import {
   checkPackChunkCap,
@@ -19,6 +20,12 @@ import { requirePackRole } from "../_shared/pack-access.ts";
 
 // Local sha256 removed
 
+const PAGERDUTY_API_POLICY = {
+  allowedHosts: ["api.pagerduty.com"],
+  disallowPrivateIPs: true,
+  allowHttps: true,
+};
+
 async function pagerDutyAPI(
   apiKey: string,
   endpoint: string,
@@ -28,12 +35,12 @@ async function pagerDutyAPI(
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined) url.searchParams.set(k, String(v));
   }
-  const resp = await fetch(url.toString(), {
+  const resp = await safeFetch(url.toString(), {
     headers: {
       Authorization: `Token token=${apiKey}`,
       "Content-Type": "application/json",
     },
-  });
+  }, PAGERDUTY_API_POLICY);
   if (!resp.ok) {
     const text = await resp.text();
     throw new Error(`PagerDuty API error: ${resp.status} ${text}`);

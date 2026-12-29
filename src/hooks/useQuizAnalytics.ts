@@ -117,85 +117,6 @@ export function useQuizAnalytics() {
     enabled: !!currentPackId,
   });
 
-  // Per-question stats for a specific module
-  const fetchQuestionStats = (moduleKey: string) =>
-    useQuery({
-      queryKey: ["quiz_analytics_questions", currentPackId, moduleKey],
-      queryFn: async (): Promise<QuestionStat[]> => {
-        if (!currentPackId || !moduleKey) return [];
-
-        const [attemptsRes, feedbackRes, quizRes] = await Promise.all([
-          supabase.from("quiz_attempts").select("*").eq("pack_id", currentPackId).eq("module_key", moduleKey),
-          supabase.from("quiz_question_feedback").select("*").eq("pack_id", currentPackId).eq("module_key", moduleKey),
-          supabase.from("generated_quizzes").select("quiz_data").eq("pack_id", currentPackId).eq("module_key", moduleKey).maybeSingle(),
-        ]);
-        if (attemptsRes.error) throw attemptsRes.error;
-
-        const attempts = attemptsRes.data || [];
-        const feedback = feedbackRes.data || [];
-        const quizData = quizRes.data?.quiz_data as any;
-        const questions: any[] = quizData?.questions || [];
-        const qMap = new Map(questions.map((q: any) => [q.id, q]));
-
-        // Group attempts by question
-        const grouped = new Map<string, typeof attempts>();
-        attempts.forEach((a) => {
-          const arr = grouped.get(a.question_id) || [];
-          arr.push(a);
-          grouped.set(a.question_id, arr);
-        });
-
-        // Group feedback by question
-        const fbGrouped = new Map<string, typeof feedback>();
-        feedback.forEach((f) => {
-          const arr = fbGrouped.get(f.question_id) || [];
-          arr.push(f);
-          fbGrouped.set(f.question_id, arr);
-        });
-
-        return questions.map((q: any) => {
-          const qAttempts = grouped.get(q.id) || [];
-          const qFeedback = fbGrouped.get(q.id) || [];
-          const correctCount = qAttempts.filter((a) => a.is_correct).length;
-          const avgTime = qAttempts.length > 0
-            ? qAttempts.reduce((s, a) => s + (a.time_spent_seconds || 0), 0) / qAttempts.length
-            : 0;
-
-          // Answer distribution
-          const choiceCounts = new Map<string, number>();
-          qAttempts.forEach((a) => {
-            choiceCounts.set(a.selected_choice_id, (choiceCounts.get(a.selected_choice_id) || 0) + 1);
-          });
-          const distribution = (q.choices || []).map((c: any) => ({
-            choiceId: c.id,
-            choiceText: c.text,
-            count: choiceCounts.get(c.id) || 0,
-            isCorrect: c.id === q.correct_choice_id,
-          }));
-
-          // Feedback counts
-          const fbCounts: Record<string, number> = {};
-          const fbComments: { type: string; comment: string }[] = [];
-          qFeedback.forEach((f) => {
-            fbCounts[f.feedback_type] = (fbCounts[f.feedback_type] || 0) + 1;
-            if (f.comment) fbComments.push({ type: f.feedback_type, comment: f.comment });
-          });
-
-          return {
-            questionId: q.id,
-            prompt: q.prompt,
-            correctRate: qAttempts.length > 0 ? Math.round((correctCount / qAttempts.length) * 100) : 0,
-            avgTimeSeconds: Math.round(avgTime),
-            totalAnswers: qAttempts.length,
-            answerDistribution: distribution,
-            feedbackCounts: fbCounts,
-            feedbackComments: fbComments,
-          };
-        });
-      },
-      enabled: !!currentPackId && !!moduleKey,
-    });
-
   // Compute recommendations
   const computeRecommendations = (moduleStats: ModuleQuizStat[], questionStats: Map<string, QuestionStat[]>): Recommendation[] => {
     const recs: Recommendation[] = [];
@@ -207,7 +128,6 @@ export function useQuizAnalytics() {
     });
 
     questionStats.forEach((qs, mk) => {
-      const moduleTitle = moduleStats.find((m) => m.moduleKey === mk)?.moduleTitle || mk;
       qs.forEach((q) => {
         if (q.totalAnswers >= 3 && q.correctRate < 40) {
           recs.push({ type: "hard", moduleKey: mk, questionId: q.questionId, questionPrompt: q.prompt, message: `"${q.prompt.slice(0, 60)}..." has a ${q.correctRate}% correct rate. Consider rewriting or clarifying answer options.` });
@@ -239,7 +159,87 @@ export function useQuizAnalytics() {
     overviewLoading: overviewQuery.isLoading,
     moduleStats: moduleStatsQuery.data || [],
     moduleStatsLoading: moduleStatsQuery.isLoading,
-    fetchQuestionStats,
     computeRecommendations,
   };
+}
+
+// Per-question stats for a specific module. Must be called unconditionally at the
+// top level of a component or custom hook.
+export function useQuestionStats(moduleKey: string) {
+  const { currentPackId } = usePack();
+  return useQuery({
+    queryKey: ["quiz_analytics_questions", currentPackId, moduleKey],
+    queryFn: async (): Promise<QuestionStat[]> => {
+      if (!currentPackId || !moduleKey) return [];
+
+      const [attemptsRes, feedbackRes, quizRes] = await Promise.all([
+        supabase.from("quiz_attempts").select("*").eq("pack_id", currentPackId).eq("module_key", moduleKey),
+        supabase.from("quiz_question_feedback").select("*").eq("pack_id", currentPackId).eq("module_key", moduleKey),
+        supabase.from("generated_quizzes").select("quiz_data").eq("pack_id", currentPackId).eq("module_key", moduleKey).maybeSingle(),
+      ]);
+      if (attemptsRes.error) throw attemptsRes.error;
+
+      const attempts = attemptsRes.data || [];
+      const feedback = feedbackRes.data || [];
+      const quizData = quizRes.data?.quiz_data as any;
+      const questions: any[] = quizData?.questions || [];
+
+      // Group attempts by question
+      const grouped = new Map<string, typeof attempts>();
+      attempts.forEach((a) => {
+        const arr = grouped.get(a.question_id) || [];
+        arr.push(a);
+        grouped.set(a.question_id, arr);
+      });
+
+      // Group feedback by question
+      const fbGrouped = new Map<string, typeof feedback>();
+      feedback.forEach((f) => {
+        const arr = fbGrouped.get(f.question_id) || [];
+        arr.push(f);
+        fbGrouped.set(f.question_id, arr);
+      });
+
+      return questions.map((q: any) => {
+        const qAttempts = grouped.get(q.id) || [];
+        const qFeedback = fbGrouped.get(q.id) || [];
+        const correctCount = qAttempts.filter((a) => a.is_correct).length;
+        const avgTime = qAttempts.length > 0
+          ? qAttempts.reduce((s, a) => s + (a.time_spent_seconds || 0), 0) / qAttempts.length
+          : 0;
+
+        // Answer distribution
+        const choiceCounts = new Map<string, number>();
+        qAttempts.forEach((a) => {
+          choiceCounts.set(a.selected_choice_id, (choiceCounts.get(a.selected_choice_id) || 0) + 1);
+        });
+        const distribution = (q.choices || []).map((c: any) => ({
+          choiceId: c.id,
+          choiceText: c.text,
+          count: choiceCounts.get(c.id) || 0,
+          isCorrect: c.id === q.correct_choice_id,
+        }));
+
+        // Feedback counts
+        const fbCounts: Record<string, number> = {};
+        const fbComments: { type: string; comment: string }[] = [];
+        qFeedback.forEach((f) => {
+          fbCounts[f.feedback_type] = (fbCounts[f.feedback_type] || 0) + 1;
+          if (f.comment) fbComments.push({ type: f.feedback_type, comment: f.comment });
+        });
+
+        return {
+          questionId: q.id,
+          prompt: q.prompt,
+          correctRate: qAttempts.length > 0 ? Math.round((correctCount / qAttempts.length) * 100) : 0,
+          avgTimeSeconds: Math.round(avgTime),
+          totalAnswers: qAttempts.length,
+          answerDistribution: distribution,
+          feedbackCounts: fbCounts,
+          feedbackComments: fbComments,
+        };
+      });
+    },
+    enabled: !!currentPackId && !!moduleKey,
+  });
 }

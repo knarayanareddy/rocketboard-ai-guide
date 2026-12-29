@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { RoadmapItem, RoadmapItemStatus, useRoadmap } from "@/hooks/useRoadmap";
 import { Badge } from "@/components/ui/badge";
@@ -16,12 +15,6 @@ import {
   MoreHorizontal
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
-} from "@/components/ui/dropdown-menu";
 
 interface RoadmapItemCardProps {
   item: RoadmapItem;

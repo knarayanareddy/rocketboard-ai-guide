@@ -1,4 +1,4 @@
-import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.6";
+import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.98.0";
 
 export interface GuardResult {
   success: boolean;

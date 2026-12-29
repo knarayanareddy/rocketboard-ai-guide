@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,6 @@ export function TourOverlay({ tour, onComplete, onSkip }: TourOverlayProps) {
     let animationFrameId: number | null = null;
     let pollIntervalId: ReturnType<typeof setInterval> | null = null;
     let lastRectStr = "";
-    let hasScrolled = false;
     let disposed = false;
 
     const elevateElement = (el: HTMLElement) => {
@@ -91,7 +90,6 @@ export function TourOverlay({ tour, onComplete, onSkip }: TourOverlayProps) {
           pollIntervalId = null;
         }
 
-        const rect = el.getBoundingClientRect();
 
         elevateElement(el);
 

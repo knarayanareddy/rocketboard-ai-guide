@@ -1,4 +1,4 @@
-import { UserContext, HintId, HintRule, Hint } from "./types";
+import { HintId, HintRule, Hint } from "./types";
 
 export const defaultRules: HintRule[] = [
   // A) Setup dwell hint

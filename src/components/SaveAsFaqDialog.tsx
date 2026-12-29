@@ -31,7 +31,7 @@ export function SaveAsFaqDialog({
   const [answer, setAnswer] = useState(initialAnswer);
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
-  const [status, setStatus] = useState<FaqEntry["status"]>("published");
+  const [, setStatus] = useState<FaqEntry["status"]>("published");
 
   // Reset when re-opened
   const handleOpenChange = (val: boolean) => {

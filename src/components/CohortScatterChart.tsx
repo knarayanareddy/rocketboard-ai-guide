@@ -10,7 +10,7 @@ import {
   Cell,
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Target, Clock } from "lucide-react";
+import { Target } from "lucide-react";
 
 interface CohortData {
   userId: string;

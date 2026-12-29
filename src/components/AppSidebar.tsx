@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { Rocket, BookOpen, BarChart3, Settings, ChevronRight, LogOut, BookText, Route, MessageSquareMore, Package, Shield, ShieldCheck, Database, Map, Layout, Globe, Plus, CheckCircle2, Search, MessageCircle, Users, Bookmark, Calendar, Activity, BrainCircuit, HelpCircle, Lightbulb, MapPin, RotateCcw, Layers } from "lucide-react";
+import { Rocket, BookOpen, BarChart3, Settings, ChevronRight, LogOut, BookText, Route, MessageSquareMore, Shield, ShieldCheck, Database, Map, Layout, Globe, CheckCircle2, Search, MessageCircle, Users, Bookmark, Calendar, Activity, BrainCircuit, HelpCircle, Lightbulb, MapPin, RotateCcw, Layers } from "lucide-react";
 import { useTour } from "@/hooks/useTour";
-import { TourOverlay } from "@/components/TourOverlay";
 import { useFaqSuggestions } from "@/hooks/useFaqSuggestions";
 import { useState as useStateSidebar } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -46,8 +45,8 @@ const LANG_OPTIONS = [
   { code: "de", label: "Deutsch" },
   { code: "pt", label: "Português" },
   { code: "ja", label: "日本語" },
-  { code: "zh", label: "�文" },
-  { code: "ko", label: "한�어" },
+  { code: "zh", label: "中文" },
+  { code: "ko", label: "한국어" },
   { code: "ar", label: "العربية" },
   { code: "hi", label: "हिन्दी" },
 ];
@@ -103,7 +102,6 @@ export function AppSidebar() {
   const { state, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed";
   const location = useLocation();
-  const navigate = useNavigate();
   const isMobile = useIsMobile();
   const { signOut, user } = useAuth();
   const { packAccessLevel, accessLevelLabel, hasPackPermission } = useRole();
@@ -376,7 +374,7 @@ export function AppSidebar() {
   );
 }
 
-function HelpMenu({ collapsed }: { collapsed: boolean }) {
+function HelpMenu({ collapsed: _collapsed }: { collapsed: boolean }) {
   const navigate = useNavigate();
   const { getCurrentPageTour, startTour, resetAllTours } = useTour();
   const pageTour = getCurrentPageTour();

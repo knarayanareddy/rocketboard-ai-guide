@@ -5,7 +5,6 @@ import { usePack } from "@/hooks/usePack";
 import { useRole } from "@/hooks/useRole";
 import { sendAITask } from "@/lib/ai-client";
 import { fetchEvidenceSpans } from "@/lib/fetch-spans";
-import { toast } from "sonner";
 
 export interface Exercise {
   id: string;
@@ -47,7 +46,7 @@ export interface ExerciseSubmission {
 export function useExercises(moduleKey: string) {
   const { user } = useAuth();
   const { currentPack, currentPackId } = usePack();
-  const { packAccessLevel, hasPackPermission } = useRole();
+  const { packAccessLevel } = useRole();
   const qc = useQueryClient();
 
   const exercisesQuery = useQuery({

@@ -3,7 +3,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useState } from "react";
 import type { Limits } from "@/lib/limits";
-import { validateAIOutput, type ValidationResult } from "@/lib/schema-validator";
+import { type ValidationResult } from "@/lib/schema-validator";
 
 interface StatRow {
   label: string;

@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Upload, Plus, Trash2, Loader2, AlertTriangle, Github, FileText, Globe } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -159,7 +158,7 @@ export function BulkImportModal({ existingUris }: BulkImportModalProps) {
           </TabsList>
 
           <TabsContent value="form" className="space-y-3 mt-3">
-            {sources.map((source, i) => (
+            {sources.map((source) => (
               <div key={source.id} className="flex items-start gap-2 p-3 bg-muted/30 rounded-lg border border-border/50">
                 <div className="flex-1 space-y-2">
                   <div className="flex gap-2">

@@ -1,4 +1,5 @@
 import { getSourceCredential } from "../_shared/credentials.ts";
+import { safeFetch } from "../_shared/external-url-policy.ts";
 import { assessChunkRedaction } from "../_shared/secret-patterns.ts";
 import {
   checkPackChunkCap,
@@ -27,6 +28,11 @@ import { createServiceClient } from "../_shared/supabase-clients.ts";
 import { requirePackRole } from "../_shared/pack-access.ts";
 
 const NOTION_VERSION = "2022-06-28";
+const NOTION_API_POLICY = {
+  allowedHostSuffixes: ["api.notion.com"],
+  disallowPrivateIPs: true,
+  allowHttps: true,
+};
 
 // Redaction now handled by centralized secret-patterns.ts
 
@@ -52,11 +58,11 @@ async function notionFetch(
     "Content-Type": "application/json",
   };
 
-  const resp = await fetch(url, {
+  const resp = await safeFetch(url, {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
-  });
+  }, NOTION_API_POLICY);
 
   if (!resp.ok) {
     const err = await resp.text();

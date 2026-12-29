@@ -3,7 +3,6 @@ import { useAnalytics } from "@/hooks/useAnalytics";
 import { useRole } from "@/hooks/useRole";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import {
   BarChart3, Users, BookOpen, CheckCircle2, Trophy, Zap, Target, Award,
 } from "lucide-react";

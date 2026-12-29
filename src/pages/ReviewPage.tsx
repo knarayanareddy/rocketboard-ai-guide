@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { useGeneratedModules, GeneratedModuleRow, GeneratedModuleData, ChangeLogEntry } from "@/hooks/useGeneratedModules";
+import { useGeneratedModules, GeneratedModuleRow } from "@/hooks/useGeneratedModules";
 import { useGeneratedGlossary } from "@/hooks/useGeneratedGlossary";
 import { useGeneratedPaths } from "@/hooks/useGeneratedPaths";
 import { useGeneratedAskLead } from "@/hooks/useGeneratedAskLead";
@@ -140,17 +140,17 @@ function ModuleReviewCard({ mod, onPreview, onRefine, onRegenerate, onReviewDraf
 }
 
 export default function ReviewPage() {
-  const { packId } = useParams();
+  useParams();
   const navigate = useNavigate();
-  const { currentPack, currentPackId } = usePack();
+  const { currentPackId } = usePack();
   const { hasPackPermission } = useRole();
   const queryClient = useQueryClient();
-  const { modules: allModules, generateModule, refineModule } = useGeneratedModules();
+  const { modules: allModules, generateModule } = useGeneratedModules();
   const { glossary } = useGeneratedGlossary();
   const { paths } = useGeneratedPaths();
   const { askLead } = useGeneratedAskLead();
-  const { plan, approvePlan } = useModulePlan();
-  const { freshness, staleCount, checkStaleness } = useContentFreshness();
+  const { plan } = useModulePlan();
+  const { freshness } = useContentFreshness();
   const { remediations, isLoading: loadingRemediations, resolveRemediation } = useRemediations(currentPackId);
 
   const [publishing, setPublishing] = useState(false);

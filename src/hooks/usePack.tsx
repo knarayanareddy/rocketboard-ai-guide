@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from "react
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { PackId, asPackId } from "@/types/brands";
+import { PackId } from "@/types/brands";
 
 export const DEFAULT_PACK_ID = "00000000-0000-0000-0000-000000000002" as PackId;
 

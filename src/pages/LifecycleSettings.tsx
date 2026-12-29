@@ -11,17 +11,12 @@ import { Badge } from "@/components/ui/badge";
 import { 
   Database, 
   Trash2, 
-  Download, 
   ShieldAlert, 
   History, 
   AlertTriangle,
   CheckCircle2,
-  FileJson,
-  FileSpreadsheet,
   Clock,
-  Search,
-  Filter
-} from "lucide-react";
+  Search} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -82,7 +77,7 @@ export default function LifecycleSettings() {
         .limit(10);
       setAuditLogs(logData || []);
 
-    } catch (error: any) {
+    } catch {
       toast.error("Failed to load lifecycle settings");
     } finally {
       setLoading(false);
@@ -127,9 +122,6 @@ export default function LifecycleSettings() {
     }
   };
 
-  const handleExport = () => {
-    toast.info("Export functionality is scheduled for v1.1. Contact support for manual exports.");
-  };
 
   if (loading) return <div className="p-8 text-center text-muted-foreground">Loading lifecycle settings...</div>;
 

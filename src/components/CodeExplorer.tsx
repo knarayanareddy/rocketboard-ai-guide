@@ -28,7 +28,6 @@ import {
   useCodeExplorer,
   getMergedFileContent,
   type FileNode,
-  type Citation,
 } from "@/hooks/useCodeExplorer";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Input } from "@/components/ui/input";
@@ -58,7 +57,7 @@ const ANNOTATION_COLORS = [
   { bg: "bg-cyan-500/20", border: "border-cyan-500/40", text: "text-cyan-600 dark:text-cyan-400", dot: "bg-cyan-500" },
 ];
 
-function getFileIcon(name: string, isOpen?: boolean) {
+function getFileIcon(name: string) {
   const ext = name.split(".").pop()?.toLowerCase();
   if (ext === "ts" || ext === "tsx") return <FileCode className="h-4 w-4 text-blue-500" />;
   if (ext === "js" || ext === "jsx") return <FileCode className="h-4 w-4 text-yellow-500" />;

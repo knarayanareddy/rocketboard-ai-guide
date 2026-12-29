@@ -1,6 +1,9 @@
 import { getSourceCredential } from "../_shared/credentials.ts";
 import { assessChunkRedaction } from "../_shared/secret-patterns.ts";
-import { parseAndValidateExternalUrl } from "../_shared/external-url-policy.ts";
+import {
+  parseAndValidateExternalUrl,
+  safeFetch,
+} from "../_shared/external-url-policy.ts";
 import {
   checkPackChunkCap,
   getRunCap,
@@ -112,12 +115,13 @@ Deno.serve(async (req) => {
 
     // 2. Validate URL (SSRF Protection)
     let validatedBaseUrl: string;
+    const allowedHosts = Deno.env.get("ALLOWED_JIRA_HOSTS")?.split(",") || [];
+    const jiraUrlPolicy = {
+      allowedHostSuffixes: [".atlassian.net", ...allowedHosts],
+      allowHttps: true,
+    };
     try {
-      const allowedHosts = Deno.env.get("ALLOWED_JIRA_HOSTS")?.split(",") || [];
-      validatedBaseUrl = parseAndValidateExternalUrl(base_url, {
-        allowedHostSuffixes: [".atlassian.net", ...allowedHosts],
-        allowHttps: true,
-      });
+      validatedBaseUrl = parseAndValidateExternalUrl(base_url, jiraUrlPolicy);
       // Ensure no trailing slash for cleaner concatenation
       validatedBaseUrl = validatedBaseUrl.replace(/\/$/, "");
     } catch (err: any) {
@@ -187,11 +191,12 @@ Deno.serve(async (req) => {
     const maxResults = 50;
     const fetchSpan = trace.startSpan("fetch_issues", { jql });
     while (allIssues.length < max_issues) {
-      const resp = await fetch(
+      const resp = await safeFetch(
         `${validatedBaseUrl}/rest/api/3/search?jql=${
           encodeURIComponent(jql)
         }&maxResults=${maxResults}&startAt=${startAt}&fields=summary,description,issuetype,status,priority,labels,components,fixVersions,comment`,
         { headers },
+        jiraUrlPolicy,
       );
       if (!resp.ok) {
         throw new Error(`Jira API error: ${resp.status} ${await resp.text()}`);

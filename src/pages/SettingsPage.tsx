@@ -86,20 +86,12 @@ const LANGUAGE_OPTIONS: { code: string; label: string }[] = [
   { code: "de", label: "Deutsch" },
   { code: "pt", label: "Português" },
   { code: "ja", label: "日本語" },
-  { code: "zh", label: "�文 (简体)" },
-  { code: "ko", label: "한�어" },
+  { code: "zh", label: "中文 (简体)" },
+  { code: "ko", label: "한국어" },
   { code: "ar", label: "العربية" },
   { code: "hi", label: "हिन्दी" },
 ];
 
-const PROFILE_FIELDS = [
-  { key: "audience", label: "Audience" },
-  { key: "depth", label: "Content Depth" },
-  { key: "role", label: "Role" },
-  { key: "experience", label: "Experience Level" },
-  { key: "language", label: "Output Language" },
-  { key: "glossary", label: "Glossary Density" },
-] as const;
 
 export default function SettingsPage() {
   const { user } = useAuth();

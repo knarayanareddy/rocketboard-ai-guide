@@ -2,6 +2,7 @@
 import { astChunk } from "../_shared/ast-chunker.ts";
 import { getSourceCredential } from "../_shared/credentials.ts";
 import { assessChunkRedaction } from "../_shared/secret-patterns.ts";
+import { safeFetch } from "../_shared/external-url-policy.ts";
 import { updateHeartbeat } from "../_shared/ingestion-guards.ts";
 import { computeContentHash } from "../_shared/hash-utils.ts";
 import { createTrace, shouldTrace } from "../_shared/telemetry.ts";
@@ -89,11 +90,16 @@ async function fetchGitHubFile(
   const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s timeout
 
   try {
-    const res = await fetch(
+    const res = await safeFetch(
       `https://api.github.com/repos/${owner}/${repo}/contents/${path}`,
       {
         headers,
         signal: controller.signal,
+      },
+      {
+        allowedHosts: ["api.github.com"],
+        disallowPrivateIPs: true,
+        allowHttps: true,
       },
     );
     if (!res.ok) return "";

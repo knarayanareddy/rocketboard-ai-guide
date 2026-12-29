@@ -8,9 +8,6 @@ import {
   FileText,
   AlertCircle,
   CheckCircle2,
-  XCircle,
-  ExternalLink,
-  Info,
   Fingerprint
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Users, Plus, Search, CheckCircle2, Circle, Mail, Github, MessageSquare, Trash2, Pencil, X } from "lucide-react";
+import { Users, Plus, Search, CheckCircle2, Circle, Mail, Github, MessageSquare, Trash2, Pencil } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { HelpTooltip } from "@/components/HelpTooltip";

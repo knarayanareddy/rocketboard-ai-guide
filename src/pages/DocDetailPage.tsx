@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, BookOpen, MessageSquare, CheckCircle2, Circle } from "lucide-react";

@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
 import { usePack } from "@/hooks/usePack";
 import { useProgress } from "@/hooks/useProgress";
 import type { DependencyEdge } from "@/lib/dependency-graph";
@@ -36,7 +35,6 @@ export interface PrerequisiteCheck {
 }
 
 export function useModuleDependencies() {
-  const { user } = useAuth();
   const { currentPackId } = usePack();
   const { getModuleProgress, quizScores } = useProgress();
   const queryClient = useQueryClient();

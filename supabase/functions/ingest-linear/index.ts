@@ -1,4 +1,5 @@
 import { getSourceCredential } from "../_shared/credentials.ts";
+import { safeFetch } from "../_shared/external-url-policy.ts";
 import { assessChunkRedaction } from "../_shared/secret-patterns.ts";
 import {
   checkPackChunkCap,
@@ -19,16 +20,22 @@ import { requirePackRole } from "../_shared/pack-access.ts";
 
 // Local sha256 removed in favor of computeContentHash
 
+const LINEAR_API_POLICY = {
+  allowedHosts: ["api.linear.app"],
+  disallowPrivateIPs: true,
+  allowHttps: true,
+};
+
 async function linearGQL(
   apiKey: string,
   query: string,
   variables: Record<string, any> = {},
 ) {
-  const resp = await fetch("https://api.linear.app/graphql", {
+  const resp = await safeFetch("https://api.linear.app/graphql", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: apiKey },
     body: JSON.stringify({ query, variables }),
-  });
+  }, LINEAR_API_POLICY);
   if (!resp.ok) throw new Error(`Linear API error: ${resp.status}`);
   const data = await resp.json();
   if (data.errors) {

@@ -32,11 +32,8 @@ import {
   FigmaForm,
   FigmaConfig,
   SlackForm,
-  SlackConfig,
   LoomForm,
-  LoomConfig,
   PagerDutyForm,
-  PagerDutyConfig,
 } from "@/components/sources";
 import { useSources } from "@/hooks/useSources";
 import { useIngestion } from "@/hooks/useIngestion";
@@ -61,7 +58,6 @@ import {
   Database,
   Plus,
   Github,
-  FileText,
   RefreshCw,
   Trash2,
   Clock,
@@ -353,7 +349,7 @@ export default function SourcesPage() {
   const handleAddGoogleDrive = async (config: GoogleDriveConfig) => {
     try {
       // For OAuth, include the user_id so the edge function can look up the stored token
-      let extraConfig: Record<string, any> = {};
+      const extraConfig: Record<string, any> = {};
       if (config.authMethod === "oauth") {
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) throw new Error("You must be logged in to use Google OAuth");

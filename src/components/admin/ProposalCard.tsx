@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,7 +47,7 @@ export function ProposalCard({ proposal, isAuthor, onUpdate }: ProposalCardProps
   const handleOpenPR = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("create-github-pr", {
+      const { error } = await supabase.functions.invoke("create-github-pr", {
         body: { 
           pack_id: proposal.pack_id, 
           proposal_id: proposal.id 

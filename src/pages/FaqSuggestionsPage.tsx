@@ -15,7 +15,7 @@ export default function FaqSuggestionsPage() {
   const { packId } = useParams();
   const navigate = useNavigate();
   const { suggestions, suggestionsLoading, dismissSuggestion, markConverted } = useFaqSuggestions();
-  const { createFaqEntry } = useFaqEntries();
+  useFaqEntries();
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [faqDialog, setFaqDialog] = useState<{ open: boolean; suggestion?: typeof suggestions[0] }>({ open: false });

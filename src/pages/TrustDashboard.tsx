@@ -10,7 +10,6 @@ import {
   RefreshCcw, 
   Clock, 
   Search, 
-  FileText, 
   Activity,
   ArrowUpRight,
   Database,
@@ -25,12 +24,7 @@ import {
   YAxis, 
   CartesianGrid, 
   Tooltip, 
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  BarChart,
-  Bar
-} from "recharts";
+  ResponsiveContainer} from "recharts";
 import { format } from "date-fns";
 import { Link, useParams } from "react-router-dom";
 import { useState } from "react";
@@ -46,9 +40,9 @@ export default function TrustDashboard() {
   const [useRaw, setUseRaw] = useState(false);
   const { currentPack } = usePack();
   
-  const { data: summary, isLoading: loadingSummary } = useTrustSummary(packId || "", days, useRaw);
-  const { data: timeSeries, isLoading: loadingCharts } = useTrustTimeSeries(packId || "", days, useRaw);
-  const { data: requests, isLoading: loadingRequests } = useLatestRequests(packId || "");
+  const { data: summary } = useTrustSummary(packId || "", days, useRaw);
+  const { data: timeSeries } = useTrustTimeSeries(packId || "", days, useRaw);
+  const { data: requests } = useLatestRequests(packId || "");
   const { data: ingestion } = useIngestionSummary(packId || "");
   const { data: freshnessQueue } = useFreshnessQueueSummary(packId || "");
 

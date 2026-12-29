@@ -1,7 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import type { Json } from "@/integrations/supabase/types";
-import { PackId, ChunkRef, isUuidString } from "@/types/brands";
+import { PackId, ChunkRef } from "@/types/brands";
 import { batchFetchKnowledgeChunks } from "@/lib/knowledgeChunks";
 
 export interface Citation {

@@ -18,7 +18,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { TrackBadge } from "@/components/TrackBadge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
-function GeneratedModuleCard({ mod, index, progress, onClick, prereqCheck, moduleTitleMap, effectivePackId }: {
+function GeneratedModuleCard({ mod, index, progress, onClick, prereqCheck, effectivePackId }: {
   mod: GeneratedModuleRow;
   index: number;
   progress: number;
@@ -163,8 +163,8 @@ export default function Modules() {
   const navigate = useNavigate();
   const { packId } = useParams();
   const { getModuleProgress } = useProgress();
-  const { modules: generatedModules, modulesLoading } = useGeneratedModules();
-  const { currentPack, currentPackId } = usePack();
+  const { modules: generatedModules } = useGeneratedModules();
+  const { currentPackId } = usePack();
   const { tracks: packTracks } = usePackTracks();
   const { dependencies, toDependencyEdges, checkPrerequisitesMet } = useModuleDependencies();
   const effectivePackId = packId || currentPackId;

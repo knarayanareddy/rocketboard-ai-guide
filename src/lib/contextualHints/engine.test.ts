@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { evaluateHint } from "./engine";
-import { UserContext, HintRule } from "./types";
+import { UserContext } from "./types";
 import { defaultRules } from "./defaultRules";
 
 // Mock storage to avoid localStorage issues in test

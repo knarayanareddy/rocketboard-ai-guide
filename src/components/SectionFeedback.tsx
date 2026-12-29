@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { ThumbsUp, ThumbsDown, Flag, MessageSquare, X } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useContentFeedback, FeedbackType } from "@/hooks/useContentFeedback";
 import { toast } from "sonner";
@@ -20,8 +19,7 @@ interface SectionFeedbackProps {
 
 export function SectionFeedback({ moduleKey, sectionId }: SectionFeedbackProps) {
   const { submitFeedback, removeFeedback, getMyFeedbackForSection } = useContentFeedback(moduleKey);
-  const [comment, setComment] = useState("");
-  const [showComment, setShowComment] = useState(false);
+  const [comment] = useState("");
   const [flagOpen, setFlagOpen] = useState(false);
 
   const myFeedback = getMyFeedbackForSection(moduleKey, sectionId);

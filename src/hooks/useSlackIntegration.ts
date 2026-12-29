@@ -95,7 +95,7 @@ export function useSlackIntegration() {
 
   const sendNotification = async (messageType: string, data: any) => {
     if (!currentPackId) return false;
-    const { data: result, error } = await supabase.functions.invoke('send-slack-message', {
+    const { data: result } = await supabase.functions.invoke('send-slack-message', {
       body: { packId: currentPackId, messageType, data }
     });
     return result?.success || false;

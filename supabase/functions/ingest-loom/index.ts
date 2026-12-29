@@ -1,4 +1,5 @@
 import { assessChunkRedaction } from "../_shared/secret-patterns.ts";
+import { safeFetch } from "../_shared/external-url-policy.ts";
 import {
   checkPackChunkCap,
   getRunCap,
@@ -19,6 +20,12 @@ import { requirePackRole } from "../_shared/pack-access.ts";
 // Local sha256 removed
 
 // Local sha256 removed
+
+const LOOM_API_POLICY = {
+  allowedHosts: ["api.loom.com"],
+  disallowPrivateIPs: true,
+  allowHttps: true,
+};
 
 function parseTimestamp(timeStr: string): number {
   // Parse SRT/VTT timestamps like "00:01:23,456" or "00:01:23.456"
@@ -224,9 +231,9 @@ Deno.serve(async (req) => {
 
       let videosData: any;
       try {
-        const videosResp = await fetch("https://api.loom.com/v1/videos", {
+        const videosResp = await safeFetch("https://api.loom.com/v1/videos", {
           headers,
-        });
+        }, LOOM_API_POLICY);
         if (!videosResp.ok) {
           throw new Error(
             `Loom API returned ${videosResp.status}. The Loom public API has limited availability. ` +
@@ -247,9 +254,10 @@ Deno.serve(async (req) => {
         // Fetch transcript
         let transcriptText = "";
         try {
-          const transcriptResp = await fetch(
+          const transcriptResp = await safeFetch(
             `https://api.loom.com/v1/videos/${video.id}/transcript`,
             { headers },
+            LOOM_API_POLICY,
           );
           if (transcriptResp.ok) {
             const transcriptData = await transcriptResp.json();

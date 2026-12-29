@@ -214,7 +214,7 @@ function PathTabContent({ steps, pathType, isGenerated }: {
 export default function PathsPage() {
   const { paths: generatedPaths, pathsLoading, generatePaths } = useGeneratedPaths();
   const { hasPackPermission } = useRole();
-  const { user } = useAuth();
+  useAuth();
   const [genError, setGenError] = useState<AIError | null>(null);
 
   // DB-backed progress for percentage display

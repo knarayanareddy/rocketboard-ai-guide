@@ -1,6 +1,9 @@
 import mammoth from "https://esm.sh/mammoth@1.6.0";
 import { assessChunkRedaction } from "../_shared/secret-patterns.ts";
-import { parseAndValidateExternalUrl } from "../_shared/external-url-policy.ts";
+import {
+  parseAndValidateExternalUrl,
+  safeFetch,
+} from "../_shared/external-url-policy.ts";
 import {
   checkPackChunkCap,
   getRunCap,
@@ -45,12 +48,32 @@ function chunkWords(
 
 // Local sha256 removed
 
+const GRAPH_API_POLICY = {
+  allowedHostSuffixes: ["graph.microsoft.com"],
+  disallowPrivateIPs: true,
+  allowHttps: true,
+};
+const MICROSOFT_LOGIN_POLICY = {
+  allowedHosts: ["login.microsoftonline.com"],
+  disallowPrivateIPs: true,
+  allowHttps: true,
+};
+const SHAREPOINT_DOWNLOAD_POLICY = {
+  allowedHostSuffixes: [
+    "sharepoint.com",
+    "microsoft.com",
+    "microsoftonline.com",
+  ],
+  disallowPrivateIPs: true,
+  allowHttps: true,
+};
+
 async function getGraphAccessToken(
   tenantId: string,
   clientId: string,
   clientSecret: string,
 ): Promise<string> {
-  const resp = await fetch(
+  const resp = await safeFetch(
     `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token`,
     {
       method: "POST",
@@ -62,6 +85,7 @@ async function getGraphAccessToken(
         scope: "https://graph.microsoft.com/.default",
       }),
     },
+    MICROSOFT_LOGIN_POLICY,
   );
 
   if (!resp.ok) {
@@ -83,11 +107,12 @@ async function getSiteAndDriveId(
   const sitePath = url.pathname;
 
   // Get site
-  const siteResp = await fetch(
+  const siteResp = await safeFetch(
     `https://graph.microsoft.com/v1.0/sites/${hostname}:${sitePath}`,
     {
       headers: { Authorization: `Bearer ${accessToken}` },
     },
+    GRAPH_API_POLICY,
   );
   if (!siteResp.ok) {
     const err = await siteResp.text();
@@ -97,11 +122,12 @@ async function getSiteAndDriveId(
   const siteId = site.id;
 
   // Get drives (document libraries)
-  const drivesResp = await fetch(
+  const drivesResp = await safeFetch(
     `https://graph.microsoft.com/v1.0/sites/${siteId}/drives`,
     {
       headers: { Authorization: `Bearer ${accessToken}` },
     },
+    GRAPH_API_POLICY,
   );
   if (!drivesResp.ok) {
     const err = await drivesResp.text();
@@ -137,9 +163,13 @@ async function listFilesRecursive(
       disallowPrivateIPs: true,
       allowHttps: true,
     });
-    const resp: Response = await fetch(validatedNextLink, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
+    const resp: Response = await safeFetch(
+      validatedNextLink,
+      {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      },
+      GRAPH_API_POLICY,
+    );
 
     if (!resp.ok) {
       // Handle throttling
@@ -185,16 +215,11 @@ async function listFilesRecursive(
 }
 
 async function downloadFileText(downloadUrl: string): Promise<string> {
-  const validatedUrl = parseAndValidateExternalUrl(downloadUrl, {
-    allowedHostSuffixes: [
-      "sharepoint.com",
-      "microsoft.com",
-      "microsoftonline.com",
-    ],
-    disallowPrivateIPs: true,
-    allowHttps: true,
-  });
-  const resp = await fetch(validatedUrl);
+  const validatedUrl = parseAndValidateExternalUrl(
+    downloadUrl,
+    SHAREPOINT_DOWNLOAD_POLICY,
+  );
+  const resp = await safeFetch(validatedUrl, {}, SHAREPOINT_DOWNLOAD_POLICY);
   if (!resp.ok) return "";
   return await resp.text();
 }
@@ -378,12 +403,17 @@ Deno.serve(async (req) => {
           file.name.toLowerCase().endsWith(".docx")
         ) {
           // Extract Word document text via mammoth
-          const validatedUrl = parseAndValidateExternalUrl(file.downloadUrl, {
+          const docxPolicy = {
             allowedHostSuffixes: ["sharepoint.com", "microsoft.com"],
             disallowPrivateIPs: true,
             allowHttps: true,
-          });
-          const arrayBuf = await (await fetch(validatedUrl)).arrayBuffer();
+          };
+          const validatedUrl = parseAndValidateExternalUrl(
+            file.downloadUrl,
+            docxPolicy,
+          );
+          const arrayBuf = await (await safeFetch(validatedUrl, {}, docxPolicy))
+            .arrayBuffer();
           const result = await mammoth.extractRawText({
             arrayBuffer: arrayBuf,
           });

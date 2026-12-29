@@ -8,7 +8,7 @@ import { useEvidenceSpanContent, getContentPreview } from "@/hooks/useEvidenceSp
 import { EvidenceSpanViewer, type EvidenceSpan } from "@/components/EvidenceSpanViewer";
 import { detectLanguage, isMarkdownContent, getSourceTypeFromPath } from "@/lib/language-detect";
 import { buildSourceLink } from "@/lib/source-link-builder";
-import { ChunkPK, StableChunkId, ChunkRef, PackId, asChunkRefLenient, asPackId } from "@/types/brands";
+import { ChunkPK, ChunkRef, PackId, asChunkRefLenient, asPackId } from "@/types/brands";
 
 interface CitationBadgeProps {
   spanId: string;

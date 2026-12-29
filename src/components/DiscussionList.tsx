@@ -27,7 +27,7 @@ interface DiscussionListProps {
 }
 
 export function DiscussionList({ moduleKey, sectionId, onSelectThread }: DiscussionListProps) {
-  const { user } = useAuth();
+  useAuth();
   const { hasPackPermission } = useRole();
   const [filters, setFilters] = useState<ThreadFilters>({ moduleKey, sectionId });
   const [newDialogOpen, setNewDialogOpen] = useState(false);
