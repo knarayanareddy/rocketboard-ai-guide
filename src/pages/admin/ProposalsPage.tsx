@@ -1,4 +1,3 @@
-import React from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -6,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { ProposalCard } from "@/components/admin/ProposalCard";
 import { GitPullRequest, ArrowLeft, Loader2, AlertCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { toast } from "sonner";
 
 export default function ProposalsPage() {
   const { packId } = useParams<{ packId: string }>();

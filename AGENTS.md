@@ -133,7 +133,7 @@ RocketBoard uses a triple-identifier strategy to ensure UI stability across data
 - **`chunk_ref`** (Union): The primary UI lookup key. It is a TEXT field that may contain either a UUID or a stable Business ID.
 
 **Non-negotiable Contract Rules**:
-1. **Producer Guarantee**: [retrieve-spans/index.ts](file:///c:/first%20commit/rocketboard-ai-guide/supabase/functions/retrieve-spans/index.ts) and the AI Router MUST explicitly emit all three fields.
+1. **Producer Guarantee**: [retrieve-spans/index.ts](supabase/functions/retrieve-spans/index.ts) and the AI Router MUST explicitly emit all three fields.
 2. **Ambiguity Ban**: The property name `chunk_id` must NEVER be used to carry a UUID in TypeScript/API payloads. If it exists in a payload, it must exclusively contain a stable TEXT identifier or `null` for backward compatibility.
 3. **UI Resilience**: All UI components must use `normalizeChunkRef` from `src/types/evidence.ts` when processing identifiers from chat history or external inputs.
 4. **Type Safety (Branded Identifiers)**: RocketBoard uses "Branded Types" to prevent accidental identifier misuse at compile time.
@@ -297,7 +297,7 @@ When adding `ingest-<source>`:
 ---
 
 ## 6) Updating this file
-If you add a connector, change retrieval, or change the router contract, update this `AGENTS.md` in the same PR.
+If you add a connector, change retrieval, or change the router contract, update this `AGENTS.md` in the same PR. Update `README.md` in the same PR whenever behavior, commands, versions, or counts documented there change.
 
 ---
 

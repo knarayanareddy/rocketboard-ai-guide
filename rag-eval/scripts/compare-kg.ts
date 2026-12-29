@@ -1,7 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
 import yaml from 'js-yaml';
 import fs from 'fs';
-import path from 'path';
 import { execSync } from 'child_process';
 
 // This script is a wrapper around run.ts that compares KG Enabled vs Disabled

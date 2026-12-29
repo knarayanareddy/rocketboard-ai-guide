@@ -23,7 +23,7 @@ export async function sendAITask(envelope: object): Promise<any> {
       },
       body: JSON.stringify(envelope),
     });
-  } catch (e) {
+  } catch {
     throw new AIError({
       code: "network_error",
       message: "Could not reach the AI service. Check your connection and try again.",

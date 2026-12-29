@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { EvidenceSpanV2 as EvidenceSpan, normalizeChunkRef } from "@/types/evidence";
-import { PackId, ChunkPK, ChunkRef, asChunkPK, asChunkRefLenient } from "@/types/brands";
+import { PackId, ChunkPK } from "@/types/brands";
 
 export async function fetchEvidenceSpans(
   packId: PackId,

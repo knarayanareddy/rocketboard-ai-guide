@@ -1,4 +1,4 @@
-import { Loader2, CheckCircle2, AlertTriangle, Clock, X } from "lucide-react";
+import { Loader2, AlertTriangle, Clock, X } from "lucide-react";
 import { useIngestion } from "@/hooks/useIngestion";
 import { useRole } from "@/hooks/useRole";
 

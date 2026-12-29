@@ -37,6 +37,7 @@ Deno.serve(async (req) => {
     // GitHub sends events as POST
     const signature = req.headers.get("x-hub-signature-256");
     const event = req.headers.get("x-github-event");
+    let payload: any;
 
     if (event !== "push") {
       return json(200, { message: "Ignored event" }, corsHeaders);
@@ -98,10 +99,10 @@ Deno.serve(async (req) => {
         );
       }
 
-      var payload = JSON.parse(bodyText);
+      payload = JSON.parse(bodyText);
     }
 
-    if (typeof payload === "undefined") {
+    if (payload === undefined) {
       payload = await readJson(req, corsHeaders);
     }
     const repoUrl = payload.repository?.html_url;
@@ -113,11 +114,13 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Find all packs that use this repository as a source
+    // Find all packs that use this repository as a source.
+    // Escape LIKE wildcards so a repo URL containing % or _ matches literally.
+    const escapedRepoUrl = repoUrl.replace(/[\\%_]/g, "\\$&");
     const { data: sources, error: sErr } = await serviceClient
       .from("pack_sources")
       .select("pack_id")
-      .ilike("source_uri", `%${repoUrl}%`);
+      .ilike("source_uri", `%${escapedRepoUrl}%`);
 
     if (sErr) throw sErr;
 

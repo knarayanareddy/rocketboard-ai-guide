@@ -12,10 +12,7 @@ import {
   UserPlus, 
   GripVertical, 
   Trash2, 
-  ChevronRight, 
-  Layers,
-  Calendar,
-  Filter
+  Layers
 } from "lucide-react";
 import { 
   Dialog, 
@@ -36,7 +33,7 @@ import { RoadmapPhase, RoadmapItemType } from "@/hooks/useRoadmap";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { usePack } from "@/hooks/usePack";
-import { Map, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 
 export default function RoadmapBuilder() {
   const { packId } = useParams();
@@ -85,26 +82,6 @@ export default function RoadmapBuilder() {
   });
 
   const { currentPack } = usePack();
-
-  if (!currentPack?.roadmap_enabled && !playlistsLoading) {
-    return (
-      <DashboardLayout>
-        <div className="max-w-4xl mx-auto py-20 text-center">
-           <div className="bg-amber-500/10 border border-amber-500/20 p-8 rounded-3xl inline-block mb-6">
-              <AlertCircle className="w-12 h-12 text-amber-500 mx-auto" />
-           </div>
-           <h1 className="text-3xl font-bold mb-4">Roadmap Builder is Locked</h1>
-           <p className="text-muted-foreground mb-8 max-w-sm mx-auto">
-             The Roadmap feature flag is currently disabled for this pack. 
-             Enable it in Pack Settings to start building structured programs.
-           </p>
-           <Button variant="outline" onClick={() => navigate(`/packs/${packId}`)}>
-              Back to Dashboard
-           </Button>
-        </div>
-      </DashboardLayout>
-    );
-  }
 
   const createPlaylist = useMutation({
     mutationFn: async ({ title, phase }: { title: string, phase: RoadmapPhase }) => {
@@ -159,6 +136,28 @@ export default function RoadmapBuilder() {
       toast.success("Item added");
     }
   });
+
+  // All hooks are declared above this conditional return so the hook order is
+  // the same on every render.
+  if (!currentPack?.roadmap_enabled && !playlistsLoading) {
+    return (
+      <DashboardLayout>
+        <div className="max-w-4xl mx-auto py-20 text-center">
+           <div className="bg-amber-500/10 border border-amber-500/20 p-8 rounded-3xl inline-block mb-6">
+              <AlertCircle className="w-12 h-12 text-amber-500 mx-auto" />
+           </div>
+           <h1 className="text-3xl font-bold mb-4">Roadmap Builder is Locked</h1>
+           <p className="text-muted-foreground mb-8 max-w-sm mx-auto">
+             The Roadmap feature flag is currently disabled for this pack. 
+             Enable it in Pack Settings to start building structured programs.
+           </p>
+           <Button variant="outline" onClick={() => navigate(`/packs/${packId}`)}>
+              Back to Dashboard
+           </Button>
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout>
@@ -466,7 +465,7 @@ function CreatePlaylistDialog({ onSave }: { onSave: (title: string, phase: Roadm
   );
 }
 
-function AssignDialog({ members, playlists, onAssign }: { members: any[], playlists?: any[], onAssign: (...args: any[]) => void }) {
+function AssignDialog({ members, onAssign }: { members: any[], playlists?: any[], onAssign: (...args: any[]) => void }) {
   const [open, setOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState("");
 

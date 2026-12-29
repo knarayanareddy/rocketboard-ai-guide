@@ -21,7 +21,7 @@ I have performed a high-signal verification sequence for the Lifecycle Controls 
 - **Result: PASS**
 - **Validation**:
   - **Criteria**: Correctly filters `rag_metrics` by `(pack_id, created_at)` and `ingestion_jobs` by `(pack_id, started_at)`.
-  - **Multi-Tenant Scoping**: `rag_metrics` includes `pack_id` (implemented in [20260407000000_rag_metrics_pack_id.sql](file:///supabase/migrations/20260407000000_rag_metrics_pack_id.sql)) and is indexed for performance.
+  - **Multi-Tenant Scoping**: `rag_metrics` includes `pack_id` (implemented in [20260407000000_rag_metrics_pack_id.sql](../supabase/migrations/20260407000000_rag_metrics_pack_id.sql)) and is indexed for performance.
   - **Batching**: Uses batched deletes (limit 1000) inside a while loop to handle high-volume data without timeouts.
 
 ## 4. Legal Hold

@@ -22,3 +22,16 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local environment files (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Scratch / tool artifacts
+tmp/
+supabase/.temp/
+supabase/.branches/
+*.bak
+coverage/
+vscode-extension/dist/

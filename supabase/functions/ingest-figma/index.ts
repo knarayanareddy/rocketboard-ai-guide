@@ -1,4 +1,5 @@
 import { getSourceCredential } from "../_shared/credentials.ts";
+import { safeFetch } from "../_shared/external-url-policy.ts";
 import { assessChunkRedaction } from "../_shared/secret-patterns.ts";
 import {
   checkPackChunkCap,
@@ -18,6 +19,12 @@ import { createServiceClient } from "../_shared/supabase-clients.ts";
 import { requirePackRole } from "../_shared/pack-access.ts";
 
 // Local sha256 removed in favor of computeContentHash
+
+const FIGMA_API_POLICY = {
+  allowedHosts: ["api.figma.com"],
+  disallowPrivateIPs: true,
+  allowHttps: true,
+};
 
 function extractTextNodes(node: any, depth = 0): string[] {
   const texts: string[] = [];
@@ -118,9 +125,10 @@ Deno.serve(async (req) => {
     const headers = { "X-Figma-Token": personal_access_token };
 
     // Fetch file
-    const fileResp = await fetch(
+    const fileResp = await safeFetch(
       `https://api.figma.com/v1/files/${file_key}?depth=3`,
       { headers },
+      FIGMA_API_POLICY,
     );
     if (!fileResp.ok) {
       throw new Error(
@@ -246,9 +254,10 @@ Deno.serve(async (req) => {
 
     // Comments
     if (include_comments) {
-      const commentsResp = await fetch(
+      const commentsResp = await safeFetch(
         `https://api.figma.com/v1/files/${file_key}/comments`,
         { headers },
+        FIGMA_API_POLICY,
       );
       if (commentsResp.ok) {
         const commentsData = await commentsResp.json();

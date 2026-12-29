@@ -2,8 +2,6 @@ import { useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { usePacks } from "@/hooks/usePacks";
 import { usePack } from "@/hooks/usePack";
-import { useRole } from "@/hooks/useRole";
-import { ProtectedAction } from "@/components/ProtectedAction";
 import { Package, ArrowRight, Globe, Hash, Users, Plus } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";

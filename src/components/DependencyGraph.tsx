@@ -40,7 +40,6 @@ export function DependencyGraph({ modules, compact = false }: DependencyGraphPro
       const prereqCheck = checkPrerequisitesMet(mod.moduleKey);
       const isComplete = progress === 100;
       const isLocked = prereqCheck.hasHardBlock;
-      const isAvailable = !isLocked && progress < 100;
 
       const label = titleMap[mod.moduleKey] || mod.moduleKey;
       if (isComplete) {

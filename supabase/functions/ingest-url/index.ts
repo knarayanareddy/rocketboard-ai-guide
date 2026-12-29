@@ -28,6 +28,16 @@ const corsHeaders = {
 
 // Normalization and chunking moved to shared modules
 
+// Dedicated policy for the r.jina.ai markdown fallback. Never add r.jina.ai to
+// the user-supplied URL policy: that would let callers proxy internal targets
+// through Jina (SSRF).
+const JINA_FALLBACK_POLICY = {
+  allowedHostSuffixes: ["r.jina.ai"],
+  disallowPrivateIPs: true,
+  allowHttp: false,
+  allowHttps: true,
+};
+
 async function fetchPage(
   url: string,
   policy: any,
@@ -50,7 +60,7 @@ async function fetchPage(
             "Accept": "text/plain",
             "User-Agent": "RocketBoard-Bot/1.0",
           },
-        }, policy);
+        }, JINA_FALLBACK_POLICY);
         if (jinaResp.ok) {
           const jinaContent = await jinaResp.text();
           if (jinaContent.length > content.length) {

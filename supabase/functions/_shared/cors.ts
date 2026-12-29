@@ -49,13 +49,17 @@ export function buildCorsHeaders(req: Request, allowedOrigins: string[]) {
   };
 
   const isStrict = Deno.env.get("STRICT_CORS") === "true";
+  // Lovable platform origins (*.lovable.app, *.lovableproject.com, *.lovable.dev) are
+  // only trusted when explicitly opted in via ALLOW_LOVABLE_ORIGINS=true.
+  // Set it to keep the legacy Lovable preview origins working; otherwise use ALLOWED_ORIGINS.
+  const allowLovableOrigins = Deno.env.get("ALLOW_LOVABLE_ORIGINS") === "true";
   const rawOrigin = req.headers.get("Origin");
 
   if (rawOrigin) {
     if (origin && allowedOrigins.includes(origin)) {
       headers["Access-Control-Allow-Origin"] = rawOrigin;
-    } else if (origin && isLovableOrigin(origin)) {
-      // Always allow Lovable platform origins
+    } else if (allowLovableOrigins && origin && isLovableOrigin(origin)) {
+      // Lovable platform origins (opt-in via ALLOW_LOVABLE_ORIGINS=true)
       headers["Access-Control-Allow-Origin"] = rawOrigin;
     } else if (!isStrict && origin && isLocalOrigin(origin)) {
       // Automatically allow local origins in non-strict mode

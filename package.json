@@ -1,7 +1,16 @@
 {
-  "name": "vite_react_shadcn_ts",
+  "name": "rocketboard-ai-guide",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "RocketBoard — evidence-grounded AI developer onboarding platform",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/knarayanareddy/rocketboard-ai-guide.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "npm@11.19.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,7 +24,7 @@
     "verify:techdocs": "python scripts/verify-technical-docs.py",
     "audit:edge": "node scripts/audit-edge-functions.mjs",
     "test:staleness": "tsx scripts/smoke_staleness_pipeline.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "gen:types:local": "supabase gen types typescript --local --schema public > src/integrations/supabase/types.ts",
     "gen:types": "npm run gen:types:local",
     "check:types": "tsx scripts/check_types_tables.ts",
@@ -67,11 +76,9 @@
     "input-otp": "^1.4.2",
     "jspdf": "^4.2.0",
     "jspdf-autotable": "^5.0.7",
-    "langfuse": "^2.8.0",
     "lucide-react": "^0.462.0",
     "mammoth": "^1.11.0",
     "mermaid": "^11.12.3",
-    "openai": "^4.104.0",
     "pdfjs-dist": "4.8.69",
     "prism-react-renderer": "^2.4.1",
     "react": "^18.3.1",

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { useTemplates, TemplateData, TemplateChangeLogEntry } from "@/hooks/useTemplates";
+import { useTemplates, useTemplate, TemplateChangeLogEntry } from "@/hooks/useTemplates";
 import { useRole } from "@/hooks/useRole";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,8 +15,8 @@ export default function TemplateDetailPage() {
   const { templateId } = useParams<{ templateId: string }>();
   const navigate = useNavigate();
   const { hasPackPermission } = useRole();
-  const { fetchTemplate, saveTemplate, refineTemplate, deleteTemplate } = useTemplates();
-  const { data: template, isLoading } = fetchTemplate(templateId || "");
+  const { saveTemplate, refineTemplate, deleteTemplate } = useTemplates();
+  const { data: template, isLoading } = useTemplate(templateId || "");
 
   const [showRefine, setShowRefine] = useState(false);
   const [refineInstruction, setRefineInstruction] = useState("");

@@ -1,17 +1,15 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useAuth } from "@/hooks/useAuth";
 import { usePack } from "@/hooks/usePack";
 import { useAudiencePrefs, ExperienceLevel } from "@/hooks/useAudiencePrefs";
 import { useLearnerState } from "@/hooks/useLearnerState";
-import { usePackTracks, PackTrack } from "@/hooks/usePackTracks";
+import { usePackTracks } from "@/hooks/usePackTracks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Rocket, ChevronRight, Sprout, TreePine, Trees, Wrench, BarChart3, FileText, Zap, BookOpen, Layers } from "lucide-react";
 import type { Audience, Depth } from "@/data/onboarding-data";
 
 const STEPS = ["welcome", "profile", "preferences", "tracks"] as const;
-type Step = typeof STEPS[number];
 
 const slideVariants = {
   enter: (dir: number) => ({ x: dir > 0 ? 200 : -200, opacity: 0 }),

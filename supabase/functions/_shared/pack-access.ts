@@ -3,7 +3,7 @@
  * Shared pack membership and role verification.
  */
 
-import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.6";
+import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.98.0";
 import { jsonError } from "./http.ts";
 
 export async function getPackRole(

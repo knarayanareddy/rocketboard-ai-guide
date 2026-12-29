@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { useContentFeedback, ContentFeedbackRow } from "@/hooks/useContentFeedback";
+import { useContentFeedback } from "@/hooks/useContentFeedback";
 import { useChatFeedback, CHAT_FEEDBACK_REASON_LABELS } from "@/hooks/useChatFeedback";
 import { useGeneratedModules } from "@/hooks/useGeneratedModules";
 import { useRole } from "@/hooks/useRole";

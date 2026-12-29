@@ -1,4 +1,5 @@
 import { getSourceCredential } from "../_shared/credentials.ts";
+import { safeFetch } from "../_shared/external-url-policy.ts";
 import { assessChunkRedaction } from "../_shared/secret-patterns.ts";
 import {
   checkPackChunkCap,
@@ -22,6 +23,12 @@ import { requireUser } from "../_shared/authz.ts";
 import { createServiceClient } from "../_shared/supabase-clients.ts";
 import { requirePackRole } from "../_shared/pack-access.ts";
 
+const SLACK_API_POLICY = {
+  allowedHosts: ["slack.com"],
+  disallowPrivateIPs: true,
+  allowHttps: true,
+};
+
 async function slackAPI(
   token: string,
   method: string,
@@ -31,9 +38,9 @@ async function slackAPI(
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined) url.searchParams.set(k, String(v));
   }
-  const resp = await fetch(url.toString(), {
+  const resp = await safeFetch(url.toString(), {
     headers: { Authorization: `Bearer ${token}` },
-  });
+  }, SLACK_API_POLICY);
   const data = await resp.json();
   if (!data.ok) throw new Error(`Slack API error: ${data.error}`);
   return data;

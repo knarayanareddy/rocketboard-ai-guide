@@ -15,8 +15,8 @@ RocketBoard is a grounded AI coding assistant that explains your code selections
 ## Setup and Installation
 
 ### Prerequisites
-- **VS Code**: Version 1.80.0 or higher.
-- **Node.js**: Version 18.x or higher (required only for building from source).
+- **VS Code**: Version 1.95.0 or higher (matches `engines.vscode` in `package.json`).
+- **Node.js**: Version 22 or newer (required only for building from source; CI uses Node 24).
 - **Supabase Project**: You need access to a RocketBoard-compatible Supabase instance.
 
 ### Installation (Development / Build from Source)
@@ -103,7 +103,7 @@ A "Pack" is a collection of knowledge sources (GitHub repos, docs, etc.). To get
 
 ### 3. Navigation via Citations
 - The explanation will contain badges like `[S1]`.
-- Hovering over a badge (in future) or clicking it will open the corresponding source file in your workspace at the exact line range referenced by the AI.
+- Clicking a badge opens the corresponding source file in your workspace at the exact line range referenced by the AI.
 
 ---
 

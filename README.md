@@ -11,7 +11,7 @@
 
 ## RocketBoard AI Guide
 
-> **Internal Docs**: AI coding agents should read [AGENTS.md](file:///c:/first%20commit/rocketboard-ai-guide/AGENTS.md).
+> **Internal Docs**: AI coding agents should read [AGENTS.md](AGENTS.md).
 > **IDE Integration**: Setup and user guide for the [VS Code Extension](./vscode-extension/README.md).
 
 RocketBoard is a high-performance, grounded AI onboarding platform designed to help developers master complex codebases with zero hallucinations. It ingests your GitHub repos, Confluence docs, Notion pages, and other knowledge sources — then generates structured learning modules, quizzes, glossaries, exercises, and onboarding paths. Every piece of generated content is **grounded in evidence spans** from your actual codebase, with full citation tracking.
@@ -45,13 +45,13 @@ RocketBoard is a high-performance, grounded AI onboarding platform designed to h
 │  github-webhook ── Staleness detection + auto-remediation      │
 │  _shared/authz, _shared/cors ── Centralized Auth & CORS        │
 │  _shared/telemetry ── Langfuse + Local RAG Metrics             │
-│  + 18 more functions                                            │
+│  39 edge functions in total (see supabase/functions/)           │
 └───────────────────────────┬─────────────────────────────────────┘
                             │
 ┌───────────────────────────▼─────────────────────────────────────┐
 │              Supabase (PostgreSQL + pgvector + Auth)            │
 │                                                                 │
-│  55 migrations · RLS on all tables · Hybrid search RPCs        │
+│  150+ migrations · RLS on all tables · Hybrid search RPCs      │
 │  Organizations → Packs → Sources → Chunks → Modules            │
 └───────────────────────────┬─────────────────────────────────────┘
                             │
@@ -164,7 +164,7 @@ Full telemetry tracing for every AI task and ingestion job using our **Unified T
 - **FAQ** — AI-detected repeated questions surfaced for author curation
 
 ### 🎓 Platform Features
-- **Guided Tours** — 22 interactive walkthroughs for every major page
+- **Guided Tours** — interactive walkthroughs for every major page
 - **Help Center** — searchable in-app articles with custom card/timeline components
 - **Help Tooltips** — contextual `ⓘ` tooltips across the entire platform
 - **Analytics** — module engagement, quiz performance, cohort scatter charts
@@ -173,8 +173,9 @@ Full telemetry tracing for every AI task and ingestion job using our **Unified T
 - **Discussions** — async threaded conversations scoped to modules/packs
 - **Graduation Modal** — ticket syndication when learners complete onboarding
 
-### 🛡️ Weekly CI Drift Pipelines
-- The build is safeguarded by statically scheduled pipelines and NPM lint guards (including `db-types-check`) running weekly to detect back/front architectural drifts and flag bare edge credential dependencies.
+### 🛡️ CI & Drift Checks
+- The build is safeguarded by GitHub Actions on pushes and pull requests: typecheck, lint, tests and build (`ci`), edge security audit (`deno fmt --check` + `scripts/audit-edge-functions.mjs`), technical documentation verification, and the RAG regression suite on changes to `ai-task-router`, migrations or `rag-eval`.
+- A weekly scheduled `db-types-check` workflow detects drift between database types and migrations.
 
 ---
 
@@ -230,7 +231,7 @@ src/
 │   └── ...50+ components
 ├── data/
 │   ├── help-content.ts        # Help Center articles
-│   ├── tours.ts               # 22 page tours
+│   ├── tours.ts               # page tours
 │   ├── onboarding-data.ts     # Static module content
 │   └── ...
 ├── hooks/                # Custom React hooks (30+)
@@ -260,8 +261,8 @@ supabase/
 │   ├── ingest-confluence/     # Confluence ingestion
 │   ├── ingest-notion/         # Notion ingestion
 │   ├── ingest-slack/          # Slack ingestion
-│   └── ...13 more connectors
-└── migrations/            # 55 database migrations
+│   └── ...                    # 13 source connectors + ingest-source hub/worker
+└── migrations/            # 150+ database migrations
 ```
 
 ---
@@ -274,7 +275,7 @@ supabase/
 - **Concurrent Job Locking** — Database-backed lease locks prevent reindex jobs for the same pack from racing and corrupting generation pinning.
 - **Supply-Chain Integrity** — Tree-sitter WASM grammars are pinned to v0.1.11, verified with SHA256 hashes, and support local vendoring to eliminate CDN outages.
 - **Rate limiting** — 30 requests/minute per user in `ai-task-router`.
-- **Secret Redaction** — 14 regex patterns (centralized in `secret-patterns.ts`) strip AWS keys, JWTs, connection strings, GitHub tokens, and API keys before AI processing.
+- **Secret Redaction** — 23 regex patterns (centralized in `supabase/functions/_shared/secret-patterns.ts`) strip AWS keys, JWTs, connection strings, GitHub tokens, and API keys before AI processing.
 - **RLS** on every Supabase table with **Pack-Scoped** isolation for knowledge chunks.
 - **Automated Security Audit** — CI enforces `deno fmt --check` and `node scripts/audit-edge-functions.mjs` to detect CORS wildcards and missing auth guards before PR merge.
 - **Grounding Integrity** — All technical documentation is verified by CI using the `verify-technical-docs.py` auditor to prevent regression in grounding standards.
@@ -286,6 +287,11 @@ supabase/
 | Doc | Path |
 |-----|------|
 | **Required Secrets** | [`docs/ops/required-secrets.md`](docs/ops/required-secrets.md) |
+| **Local Ollama Setup** | [`docs/LOCAL_OLLAMA_SETUP.md`](docs/LOCAL_OLLAMA_SETUP.md) |
+| **MCP Server** | [`docs/mcp/README.md`](docs/mcp/README.md) |
+| **QA Index** | [`docs/process/QA_INDEX.md`](docs/process/QA_INDEX.md) |
+| **RAG Eval Harness** | [`rag-eval/README.md`](rag-eval/README.md) |
+| **Technical Documentation Index** | [`Technical documents/00_INDEX.txt`](Technical%20documents/00_INDEX.txt) |
 
 Edge Functions emit structured, rate-limited `console.warn` messages when critical secrets are missing at runtime. See `supabase/functions/_shared/env-warnings.ts`.
 
@@ -293,19 +299,43 @@ Edge Functions emit structured, rate-limited `console.warn` messages when critic
 
 ## Getting Started
 
+### Prerequisites
+- **Node.js** 22 or newer and **npm** (the root package manager; `package-lock.json` is the root lockfile). CI runs on Node 24.
+- **Supabase CLI** (and Docker for a local Supabase stack) only if you run or reset the database or Edge Functions locally.
+- The VS Code extension has its own `package.json` and lockfile under `vscode-extension/`.
+
 ```bash
 # Clone
 git clone https://github.com/knarayanareddy/rocketboard-ai-guide.git
 cd rocketboard-ai-guide
 
 # Install
-npm install
+npm ci
+
+# Configure environment (never commit .env)
+cp .env.example .env
 
 # Dev server
 npm run dev
+```
 
-# 🛡️ Type Safety & Schema Synchronization
-This project uses a strict type-safety gate to prevent drift between database migrations and TypeScript types.
+### Commands
+
+| Command | Action |
+|---------|--------|
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript check |
+| `npm run test` | Vitest unit tests |
+| `npm run verify:techdocs` | Verify technical documentation (`scripts/verify-technical-docs.py`) |
+| `npm run audit:edge` | Audit Edge Functions for CORS/auth issues |
+| `npm run check:types` | Verify critical DB tables are typed |
+| `npm run check:credentials` | Check for plain credential reads |
+| `npm run check:internal-auth` | Check internal calls use the shared header |
+
+### 🛡️ Type Safety & Schema Synchronization
+This project uses a type-safety gate to prevent drift between database migrations and TypeScript types.
 
 | Command | Action | When to use |
 |---------|--------|-------------|
@@ -314,9 +344,9 @@ This project uses a strict type-safety gate to prevent drift between database mi
 
 **Note**: Local type generation requires the Supabase CLI. If your local Docker environment is unstable, types can also be generated from a staging project using:
 `npx supabase gen types typescript --project-id <ref> --schema public > src/integrations/supabase/types.ts`
-```
 
 ### Environment Variables
+Copy `.env.example` to `.env` and fill in:
 ```env
 VITE_SUPABASE_URL=<your supabase url>
 VITE_SUPABASE_PUBLISHABLE_KEY=<your anon key>
@@ -334,4 +364,4 @@ LANGFUSE_BASE_URL=https://cloud.langfuse.com
 
 ## License
 
-Private repository. All rights reserved.
+This is a public source repository with no `LICENSE` file. All rights are reserved unless a license is added.

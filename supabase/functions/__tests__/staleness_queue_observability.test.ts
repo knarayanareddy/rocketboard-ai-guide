@@ -2,7 +2,7 @@ import {
   assertEquals,
   assertExists,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.6";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.98.0";
 
 /**
  * Integration Test: Staleness Queue Observability & Tracking.

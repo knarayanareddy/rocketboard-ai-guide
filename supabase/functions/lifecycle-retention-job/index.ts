@@ -23,10 +23,20 @@ Deno.serve(async (req) => {
   const corsHeaders = buildCorsHeaders(req, allowedOrigins);
 
   try {
-    const supabase = createServiceClient();
+    const authHeader = req.headers.get("Authorization") || "";
+    const cronToken = (Deno.env.get("CRON_AUTH_TOKEN") || "").trim();
 
-    const authHeader = req.headers.get("Authorization");
-    const cronToken = Deno.env.get("CRON_AUTH_TOKEN");
+    // Fail closed: an unset token must never be compared against ("Bearer undefined").
+    if (!cronToken) {
+      console.error("[lifecycle-retention] CRON_AUTH_TOKEN is not configured");
+      return jsonError(
+        500,
+        "server_misconfigured",
+        "Server is not configured.",
+        {},
+        corsHeaders,
+      );
+    }
 
     if (authHeader !== `Bearer ${cronToken}`) {
       return jsonError(
@@ -37,6 +47,8 @@ Deno.serve(async (req) => {
         corsHeaders,
       );
     }
+
+    const supabase = createServiceClient();
 
     const { pack_id, dry_run = false, day_override } = await readJson(
       req,

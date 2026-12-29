@@ -1,5 +1,3 @@
-import { useMemo } from "react";
-import { motion } from "framer-motion";
 
 interface SectionMiniMapProps {
   sections: { id: string; heading: string }[];

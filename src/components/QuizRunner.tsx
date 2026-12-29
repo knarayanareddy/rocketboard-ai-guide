@@ -69,7 +69,6 @@ export function QuizRunner({
   onQuestionFeedback,
   hasContradictions,
   sectionTitles,
-  attemptNumber = 1,
 }: QuizRunnerProps) {
   const unified: UnifiedQuestion[] = generatedQuestions
     ? generatedQuestions.map(normalizeGenerated)

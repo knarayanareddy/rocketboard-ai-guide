@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { EvidenceSpanViewer, type EvidenceSpan } from "@/components/EvidenceSpanViewer";
 import { buildSourceLink, getShortFileName } from "@/lib/source-link-builder";
 import { getSourceTypeFromPath } from "@/lib/language-detect";
-import { cn } from "@/lib/utils";
 import { PackId, ChunkPK, StableChunkId, ChunkRef } from "@/types/brands";
 
 interface Citation {

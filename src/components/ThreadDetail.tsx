@@ -11,7 +11,6 @@ import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { formatDistanceToNow } from "date-fns";
 import { motion } from "framer-motion";
 import { SaveAsFaqDialog } from "@/components/SaveAsFaqDialog";
-import { trackQuestionSuggestion } from "@/hooks/useFaqSuggestions";
 
 const TYPE_META: Record<ThreadType, { icon: typeof MessageCircle; label: string; color: string }> = {
   discussion: { icon: MessageCircle, label: "Discussion", color: "text-muted-foreground" },
@@ -152,7 +151,6 @@ export function ThreadDetail({ thread, onBack }: ThreadDetailProps) {
           <div className="space-y-3">
             {replies.map((reply, i) => {
               const upvoted = hasUpvoted("reply", reply.id);
-              const isReplyAuthor = reply.author_id === user?.id;
               return (
                 <motion.div
                   key={reply.id}

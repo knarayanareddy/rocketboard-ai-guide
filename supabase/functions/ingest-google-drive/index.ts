@@ -1,4 +1,5 @@
 import { getSourceCredential } from "../_shared/credentials.ts";
+import { safeFetch } from "../_shared/external-url-policy.ts";
 import { assessChunkRedaction } from "../_shared/secret-patterns.ts";
 import {
   checkPackChunkCap,
@@ -18,6 +19,13 @@ import { createServiceClient } from "../_shared/supabase-clients.ts";
 import { requirePackRole } from "../_shared/pack-access.ts";
 
 // Redaction now handled by centralized secret-patterns.ts
+
+// All Google API endpoints (oauth2, www, docs, sheets) are *.googleapis.com
+const GOOGLE_API_POLICY = {
+  allowedHostSuffixes: ["googleapis.com"],
+  disallowPrivateIPs: true,
+  allowHttps: true,
+};
 
 function chunkWords(
   text: string,
@@ -98,14 +106,14 @@ async function createServiceAccountJWT(keyData: any): Promise<string> {
 async function getAccessToken(keyData: any): Promise<string> {
   const jwt = await createServiceAccountJWT(keyData);
 
-  const resp = await fetch("https://oauth2.googleapis.com/token", {
+  const resp = await safeFetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion: jwt,
     }),
-  });
+  }, GOOGLE_API_POLICY);
 
   if (!resp.ok) {
     const err = await resp.text();
@@ -128,9 +136,9 @@ async function listFilesRecursive(
       `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+trashed=false&fields=nextPageToken,files(id,name,mimeType,parents)&pageSize=100`;
     if (pageToken) url += `&pageToken=${pageToken}`;
 
-    const resp = await fetch(url, {
+    const resp = await safeFetch(url, {
       headers: { Authorization: `Bearer ${accessToken}` },
-    });
+    }, GOOGLE_API_POLICY);
 
     if (!resp.ok) {
       const err = await resp.text();
@@ -162,11 +170,12 @@ async function extractGoogleDoc(
   docId: string,
   accessToken: string,
 ): Promise<string> {
-  const resp = await fetch(
+  const resp = await safeFetch(
     `https://docs.googleapis.com/v1/documents/${docId}`,
     {
       headers: { Authorization: `Bearer ${accessToken}` },
     },
+    GOOGLE_API_POLICY,
   );
 
   if (!resp.ok) return "";
@@ -206,11 +215,12 @@ async function extractGoogleSheet(
   sheetId: string,
   accessToken: string,
 ): Promise<string> {
-  const resp = await fetch(
+  const resp = await safeFetch(
     `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?includeGridData=true`,
     {
       headers: { Authorization: `Bearer ${accessToken}` },
     },
+    GOOGLE_API_POLICY,
   );
 
   if (!resp.ok) return "";
@@ -235,11 +245,12 @@ async function downloadFileAsText(
   fileId: string,
   accessToken: string,
 ): Promise<string> {
-  const resp = await fetch(
+  const resp = await safeFetch(
     `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
     {
       headers: { Authorization: `Bearer ${accessToken}` },
     },
+    GOOGLE_API_POLICY,
   );
   if (!resp.ok) return "";
   return await resp.text();
@@ -341,16 +352,20 @@ Deno.serve(async (req) => {
       // Refresh the token if it has expired (or expires within 2 minutes)
       const expiresAt = new Date(tokenRow.expires_at).getTime();
       if (Date.now() > expiresAt - 120_000 && tokenRow.refresh_token) {
-        const refreshResp = await fetch("https://oauth2.googleapis.com/token", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({
-            grant_type: "refresh_token",
-            refresh_token: tokenRow.refresh_token,
-            client_id: Deno.env.get("GOOGLE_CLIENT_ID")!,
-            client_secret: Deno.env.get("GOOGLE_CLIENT_SECRET")!,
-          }),
-        });
+        const refreshResp = await safeFetch(
+          "https://oauth2.googleapis.com/token",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({
+              grant_type: "refresh_token",
+              refresh_token: tokenRow.refresh_token,
+              client_id: Deno.env.get("GOOGLE_CLIENT_ID")!,
+              client_secret: Deno.env.get("GOOGLE_CLIENT_SECRET")!,
+            }),
+          },
+          GOOGLE_API_POLICY,
+        );
         if (!refreshResp.ok) {
           return new Response(
             JSON.stringify({

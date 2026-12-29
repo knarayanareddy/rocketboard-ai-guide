@@ -242,9 +242,8 @@ export function useDiscussions(filters?: ThreadFilters) {
 }
 
 // Separate hook for replies to a specific thread
-export function useDiscussionReplies(threadId: string | null, threadAuthorId?: string, threadTitle?: string) {
+export function useDiscussionReplies(threadId: string | null, _threadAuthorId?: string, _threadTitle?: string) {
   const { user } = useAuth();
-  const { currentPackId } = usePack();
   const qc = useQueryClient();
 
   const repliesKey = ["discussion_replies", threadId];

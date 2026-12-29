@@ -145,7 +145,7 @@ export function useCascadeGeneration() {
         const moduleData = result.module as GeneratedModuleData;
 
         // Save as DRAFT
-        await supabase.from("generated_modules").upsert({
+        const { error } = await supabase.from("generated_modules").upsert({
           pack_id: currentPackId,
           module_key: mod.module_key,
           module_revision: 1,

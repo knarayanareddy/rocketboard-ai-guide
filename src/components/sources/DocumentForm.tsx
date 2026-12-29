@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { FileUploadZone } from "@/components/FileUploadZone";
-import { extractText, type ExtractionResult, formatFileSize } from "@/lib/file-extractors";
+import { extractText, type ExtractionResult } from "@/lib/file-extractors";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface DocumentFormProps {

@@ -35,9 +35,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useModuleDependencies } from "@/hooks/useModuleDependencies";
-import { DependencyGraph } from "@/components/DependencyGraph";
 import { wouldCreateCycle, buildDependencyGraph } from "@/lib/dependency-graph";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 /* ─── colour maps ─── */
 const confidenceColors: Record<string, string> = {
@@ -568,7 +566,7 @@ export default function PlanPage() {
   const queryClient = useQueryClient();
   const { currentPack, currentPackId } = usePack();
   const { hasPackPermission } = useRole();
-  const { packLimits } = useGenerationPrefs();
+  useGenerationPrefs();
   const [searchParams, setSearchParams] = useSearchParams();
   const { plan, planLoading, generatePlan, savePlan, updatePlan, approvePlan } = useModulePlan();
   const { modules: generatedModules } = useGeneratedModules();

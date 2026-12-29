@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Users, Flame, TrendingUp, Trophy, ArrowLeft, Plus, Calendar,
+  Users, Flame, Trophy, ArrowLeft, Plus, Calendar,
   Send, Trash2, UserPlus, AlertCircle
 } from "lucide-react";
 import { motion } from "framer-motion";

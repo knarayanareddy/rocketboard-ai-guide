@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { MessageCircle, Send, X, Bot, User, Loader2, Trash2, AlertTriangle, ExternalLink, Rocket, ChevronDown, ChevronUp, Flag, BookOpen } from "lucide-react";
+import { Send, X, Bot, User, Loader2, Trash2, AlertTriangle, ExternalLink, Rocket, ChevronDown, ChevronUp, Flag, BookOpen } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion, AnimatePresence } from "framer-motion";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
@@ -193,7 +193,7 @@ function MessageSources({
                   {hasSpans && (
                     <div className="flex flex-wrap gap-1">
                       {response.source_map!.map((source) => {
-                        const { chunk_ref, chunk_pk, stable_chunk_id } = normalizeChunkRef(source);
+                        const { chunk_ref } = normalizeChunkRef(source);
                         return (
                           <CitationBadge
                             key={source.badge}

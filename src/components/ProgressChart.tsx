@@ -13,7 +13,7 @@ interface ProgressChartProps {
   getProgress?: (moduleId: string) => number;
 }
 
-export function ProgressChart({ chartData, getProgress }: ProgressChartProps) {
+export function ProgressChart({ chartData }: ProgressChartProps) {
   // Legacy fallback for any callers still using the old API
   const data: ChartDatum[] = chartData ?? [];
 

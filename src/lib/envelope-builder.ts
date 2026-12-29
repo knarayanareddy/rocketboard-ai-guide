@@ -1,5 +1,5 @@
 import type { EvidenceSpan } from "@/hooks/useEvidenceSpans";
-import { DEFAULT_LIMITS, getEffectiveLimits, type Limits } from "@/lib/limits";
+import { getEffectiveLimits } from "@/lib/limits";
 
 interface PackInfo {
   pack_id: string | null;

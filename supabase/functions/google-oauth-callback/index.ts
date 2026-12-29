@@ -1,59 +1,20 @@
 import { createServiceClient } from "../_shared/supabase-clients.ts";
 import {
-  buildCorsHeaders,
   handleCorsPreflight,
   parseAllowedOrigins,
 } from "../_shared/cors.ts";
+import {
+  errorPage,
+  isValidOAuthState,
+  successPage,
+} from "./render.ts";
 
 // CORS now handled by centralized cors.ts
-
-// HTML page returned after OAuth completes — closes the popup and signals the parent
-function successPage(email: string): string {
-  return `<!DOCTYPE html>
-<html>
-<head><title>Connected</title></head>
-<body style="font-family:sans-serif;text-align:center;padding:40px;background:#0a0a0a;color:#fff;">
-  <h2>✅ Google Drive Connected</h2>
-  <p>Connected as <strong>${email}</strong></p>
-  <p>This window will close automatically...</p>
-  <script>
-    // Signal the parent window that auth succeeded
-    if (window.opener) {
-      window.opener.postMessage({ type: 'GOOGLE_OAUTH_SUCCESS', email: ${
-    JSON.stringify(email)
-  } }, '*');
-    }
-    setTimeout(() => window.close(), 1500);
-  </script>
-</body>
-</html>`;
-}
-
-function errorPage(message: string): string {
-  return `<!DOCTYPE html>
-<html>
-<head><title>Error</title></head>
-<body style="font-family:sans-serif;text-align:center;padding:40px;background:#0a0a0a;color:#fff;">
-  <h2>❌ Connection Failed</h2>
-  <p>${message}</p>
-  <script>
-    if (window.opener) {
-      window.opener.postMessage({ type: 'GOOGLE_OAUTH_ERROR', error: ${
-    JSON.stringify(message)
-  } }, '*');
-    }
-    setTimeout(() => window.close(), 3000);
-  </script>
-</body>
-</html>`;
-}
 
 Deno.serve(async (req) => {
   const allowedOrigins = parseAllowedOrigins();
   const corsResponse = handleCorsPreflight(req, allowedOrigins);
   if (corsResponse) return corsResponse;
-
-  const corsHeaders = buildCorsHeaders(req, allowedOrigins);
 
   const url = new URL(req.url);
   const code = url.searchParams.get("code");
@@ -61,13 +22,26 @@ Deno.serve(async (req) => {
   const error = url.searchParams.get("error");
 
   if (error) {
-    return new Response(errorPage(`Google denied access: ${error}`), {
+    return new Response(errorPage(`Google denied access: ${error}`, allowedOrigins), {
       headers: { "Content-Type": "text/html" },
     });
   }
 
   if (!code || !state) {
-    return new Response(errorPage("Missing authorization code or state."), {
+    return new Response(
+      errorPage("Missing authorization code or state.", allowedOrigins),
+      {
+        headers: { "Content-Type": "text/html" },
+      },
+    );
+  }
+
+  // `state` is written to google_oauth_tokens.user_id with a service-role client,
+  // so it must be a well-formed Supabase user id (UUID). The popup origin allowlist
+  // for postMessage comes from ALLOWED_ORIGINS (see _shared/cors.ts).
+  if (!isValidOAuthState(state)) {
+    console.warn("[OAuth] Rejected callback with malformed state");
+    return new Response(errorPage("Invalid OAuth state.", allowedOrigins), {
       headers: { "Content-Type": "text/html" },
     });
   }
@@ -83,7 +57,7 @@ Deno.serve(async (req) => {
       has_redirect: !!REDIRECT_URI,
     });
     return new Response(
-      errorPage("Server configuration error: Missing Google secrets."),
+      errorPage("Server configuration error: Missing Google secrets.", allowedOrigins),
       {
         headers: { "Content-Type": "text/html" },
       },
@@ -119,7 +93,7 @@ Deno.serve(async (req) => {
       } catch {
         detailedError = `${detailedError} Details: ${errText}`;
       }
-      return new Response(errorPage(detailedError), {
+      return new Response(errorPage(detailedError, allowedOrigins), {
         headers: { "Content-Type": "text/html" },
       });
     }
@@ -135,7 +109,7 @@ Deno.serve(async (req) => {
       },
     );
     const userInfo = userInfoResp.ok ? await userInfoResp.json() : {};
-    const email = userInfo.email || "Unknown";
+    const email = String(userInfo.email || "Unknown");
 
     const expiresAt = new Date(Date.now() + (expires_in || 3600) * 1000)
       .toISOString();
@@ -146,7 +120,7 @@ Deno.serve(async (req) => {
     const { error: upsertErr } = await serviceClient
       .from("google_oauth_tokens")
       .upsert({
-        user_id: state, // state = user_id passed from the frontend
+        user_id: state, // state = user_id passed from the frontend (validated UUID above)
         access_token,
         refresh_token,
         expires_at: expiresAt,
@@ -158,20 +132,20 @@ Deno.serve(async (req) => {
     if (upsertErr) {
       console.error("Failed to save token:", upsertErr);
       return new Response(
-        errorPage("Failed to save Google credentials. Please try again."),
+        errorPage("Failed to save Google credentials. Please try again.", allowedOrigins),
         {
           headers: { "Content-Type": "text/html" },
         },
       );
     }
 
-    return new Response(successPage(email), {
+    return new Response(successPage(email, allowedOrigins), {
       headers: { "Content-Type": "text/html" },
     });
   } catch (err) {
     console.error("OAuth callback error:", err);
     return new Response(
-      errorPage("An unexpected error occurred. Please try again."),
+      errorPage("An unexpected error occurred. Please try again.", allowedOrigins),
       {
         headers: { "Content-Type": "text/html" },
       },

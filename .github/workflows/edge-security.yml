@@ -6,28 +6,26 @@ on:
   pull_request:
     branches: [ main ]
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+permissions:
+  contents: read
 
 jobs:
   audit-edge:
     runs-on: ubuntu-latest
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      
+
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
-          
+
       - name: Install dependencies
-        run: npm install
-        
+        run: npm ci
+
       - name: Get changed Edge files
         id: files
         if: github.event_name == 'pull_request'
@@ -38,28 +36,27 @@ jobs:
           RAW_FILES=$(git diff --name-only origin/main...HEAD | grep '^supabase/functions/.*\.ts$' || true)
           # Clean up: join into comma-separated list
           CSV_PATHS=$(echo "$RAW_FILES" | tr '\n' ',' | sed 's/,$//' | sed 's/^,//')
-          echo "EDGE_AUDIT_PATHS=$CSV_PATHS" >> $GITHUB_ENV
+          echo "EDGE_AUDIT_PATHS=$CSV_PATHS" >> "$GITHUB_ENV"
           echo "Changed Edge TS files: $CSV_PATHS"
 
       - name: Run Edge Security Audit
         run: npm run audit:edge
-        
+
       - name: Run Lint
         run: npm run lint
-        
+
       - name: Run Tests
         run: npm test
 
   deno-check:
     runs-on: ubuntu-latest
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
       - name: Install Deno dependencies
+        working-directory: supabase/functions
         run: deno install --allow-scripts
       - name: Deno Format Check
         run: deno fmt --check supabase/functions

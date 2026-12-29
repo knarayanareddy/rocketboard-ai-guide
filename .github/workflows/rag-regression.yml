@@ -9,24 +9,22 @@ on:
       - 'rag-eval/**'
   workflow_dispatch:
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+permissions:
+  contents: read
 
 jobs:
   rag-regression:
     name: RAG Regression Suite
     runs-on: ubuntu-latest
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
-    
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Install Dependencies
         working-directory: ./rag-eval
@@ -53,11 +51,11 @@ jobs:
         id: secrets-check
         run: |
           if [ -z "${{ secrets.RAG_EVAL_SUPABASE_URL }}" ]; then
-            echo "available=false" >> $GITHUB_OUTPUT
+            echo "available=false" >> "$GITHUB_OUTPUT"
             echo "⚠️ RAG_EVAL_SUPABASE_URL secret not configured. Skipping live RAG tests."
             echo "To enable: Add RAG_EVAL_SUPABASE_URL, RAG_EVAL_SUPABASE_ANON_KEY, RAG_EVAL_SUPABASE_SERVICE_ROLE_KEY, RAG_EVAL_USER_EMAIL, RAG_EVAL_USER_PASSWORD, RAG_EVAL_PACK_ID as repo secrets."
           else
-            echo "available=true" >> $GITHUB_OUTPUT
+            echo "available=true" >> "$GITHUB_OUTPUT"
             echo "✅ Secrets available. RAG tests will run."
           fi
 

@@ -9,8 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Bookmark, BookOpen, BookText, Route, MessageSquareMore, Trash2,
-  Code2, MessageCircle, Dumbbell, FileText, Pin, PinOff, FolderPlus,
-  Search, ArrowUpDown, Folder, Tag, X, ChevronRight,
+  Code2, MessageCircle, Dumbbell, FileText, Pin, FolderPlus,
+  Search, ArrowUpDown, Folder, Tag, X,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
@@ -33,7 +33,7 @@ type SortMode = "recent" | "alpha" | "type" | "module";
 export default function BookmarksPage() {
   const {
     bookmarks, isLoading, removeBookmark, bulkRemove, collections,
-    createCollection, deleteCollection, renameCollection,
+    createCollection, deleteCollection, 
     moveToCollection, togglePin, allTags,
   } = useBookmarks();
   const { currentPackId } = usePack();

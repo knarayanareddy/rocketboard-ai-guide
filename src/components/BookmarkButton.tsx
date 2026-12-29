@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Bookmark, FolderPlus, ChevronDown } from "lucide-react";
+import { Bookmark, FolderPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBookmarks, BookmarkType } from "@/hooks/useBookmarks";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,7 @@ interface BookmarkButtonProps {
   size?: "sm" | "icon";
 }
 
-export function BookmarkButton({ type, referenceKey, label, subtitle, previewText, size = "icon" }: BookmarkButtonProps) {
+export function BookmarkButton({ type, referenceKey, label, subtitle, previewText }: BookmarkButtonProps) {
   const { toggleBookmark, isBookmarked, collections, createCollection, moveToCollection, getBookmark } = useBookmarks();
   const saved = isBookmarked(type, referenceKey);
   const [showMenu, setShowMenu] = useState(false);

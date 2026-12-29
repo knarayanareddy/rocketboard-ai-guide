@@ -28,8 +28,11 @@
 | `GOOGLE_CLIENT_SECRET` | `google-oauth-callback` | Same as above |
 | `GOOGLE_REDIRECT_URI` | `google-oauth-callback` | Same as above |
 | `RESEND_API_KEY` | `send-email` | Transactional email; notifications degrade |
-| `ALLOWED_ORIGINS` | `_shared/cors.ts` | Defaults to Lovable preview URLs if unset |
+| `ALLOWED_ORIGINS` | `_shared/cors.ts`, `google-oauth-callback` | Comma-separated web app origins. Defaults to localhost dev origins. The OAuth callback only posts its popup message to an origin listed here. |
 | `STRICT_CORS` | `_shared/cors.ts` | Set to `"true"` to reject non-allowlisted origins |
+| `ALLOW_LOVABLE_ORIGINS` | `_shared/cors.ts` | Set to `"true"` to trust `*.lovable.app` / `*.lovableproject.com` preview origins (off by default) |
+
+Note: `sync-feedback-to-langfuse` requires the internal caller header (`X-Rocketboard-Internal`) or a service-role bearer token. Configure any webhook that calls it with that header.
 
 ## Tuning Variables (not secrets)
 

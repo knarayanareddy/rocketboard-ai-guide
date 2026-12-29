@@ -73,22 +73,6 @@ export function useTemplates() {
     enabled: !!orgId,
   });
 
-  const fetchTemplate = (templateId: string) => {
-    return useQuery({
-      queryKey: ["template", templateId],
-      queryFn: async () => {
-        const { data, error } = await supabase
-          .from("module_templates")
-          .select("*")
-          .eq("id", templateId)
-          .maybeSingle();
-        if (error) throw error;
-        return data as unknown as TemplateRow | null;
-      },
-      enabled: !!templateId,
-    });
-  };
-
   const createTemplate = useMutation({
     mutationFn: async (authorInstruction: string): Promise<{ template: TemplateData; warnings: string[] }> => {
       if (!user || !orgId) throw new Error("Missing user or org");
@@ -191,10 +175,27 @@ export function useTemplates() {
   return {
     templates: templatesQuery.data || [],
     templatesLoading: templatesQuery.isLoading,
-    fetchTemplate,
     createTemplate,
     saveTemplate,
     refineTemplate,
     deleteTemplate,
   };
+}
+
+// Fetch a single template by id. Must be called unconditionally at the top level
+// of a component or custom hook.
+export function useTemplate(templateId: string) {
+  return useQuery({
+    queryKey: ["template", templateId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("module_templates")
+        .select("*")
+        .eq("id", templateId)
+        .maybeSingle();
+      if (error) throw error;
+      return data as unknown as TemplateRow | null;
+    },
+    enabled: !!templateId,
+  });
 }

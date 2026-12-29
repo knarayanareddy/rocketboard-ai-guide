@@ -1780,16 +1780,22 @@ export type Database = {
       }
       learner_badges: {
         Row: {
+          badge_key: string
+          earned_at: string
           id: string
           pack_id: string | null
           user_id: string | null
         }
         Insert: {
+          badge_key: string
+          earned_at?: string
           id?: string
           pack_id?: string | null
           user_id?: string | null
         }
         Update: {
+          badge_key?: string
+          earned_at?: string
           id?: string
           pack_id?: string | null
           user_id?: string | null
@@ -1914,20 +1920,62 @@ export type Database = {
           },
         ]
       }
+      learner_streaks: {
+        Row: {
+          created_at: string
+          current_streak: number
+          id: string
+          last_activity_date: string | null
+          longest_streak: number
+          pack_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_streak?: number
+          id?: string
+          last_activity_date?: string | null
+          longest_streak?: number
+          pack_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_streak?: number
+          id?: string
+          last_activity_date?: string | null
+          longest_streak?: number
+          pack_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       learner_xp: {
         Row: {
+          amount: number
+          earned_at: string
           id: string
           pack_id: string | null
+          reason: string | null
           user_id: string | null
         }
         Insert: {
+          amount: number
+          earned_at?: string
           id?: string
           pack_id?: string | null
+          reason?: string | null
           user_id?: string | null
         }
         Update: {
+          amount?: number
+          earned_at?: string
           id?: string
           pack_id?: string | null
+          reason?: string | null
           user_id?: string | null
         }
         Relationships: []
@@ -2379,15 +2427,33 @@ export type Database = {
       }
       notifications: {
         Row: {
+          created_at: string
           id: string
+          is_read: boolean
+          link: string | null
+          message: string | null
+          title: string
+          type: string
           user_id: string | null
         }
         Insert: {
+          created_at?: string
           id?: string
+          is_read?: boolean
+          link?: string | null
+          message?: string | null
+          title: string
+          type?: string
           user_id?: string | null
         }
         Update: {
+          created_at?: string
           id?: string
+          is_read?: boolean
+          link?: string | null
+          message?: string | null
+          title?: string
+          type?: string
           user_id?: string | null
         }
         Relationships: []
@@ -3606,6 +3672,7 @@ export type Database = {
           agent_confidence: string | null
           attempts: number | null
           avg_relevance_score: number | null
+          canonical_response: string | null
           chunks_after_rerank: number | null
           chunks_retrieved: number | null
           citations_failed: number | null
@@ -3644,6 +3711,7 @@ export type Database = {
           retrieval_latency_ms: number | null
           retrieval_method: string | null
           snippets_resolved: number | null
+          source_map: Json | null
           strip_rate: number | null
           symbols_extracted: number | null
           task_type: string | null
@@ -3657,6 +3725,7 @@ export type Database = {
           agent_confidence?: string | null
           attempts?: number | null
           avg_relevance_score?: number | null
+          canonical_response?: string | null
           chunks_after_rerank?: number | null
           chunks_retrieved?: number | null
           citations_failed?: number | null
@@ -3695,6 +3764,7 @@ export type Database = {
           retrieval_latency_ms?: number | null
           retrieval_method?: string | null
           snippets_resolved?: number | null
+          source_map?: Json | null
           strip_rate?: number | null
           symbols_extracted?: number | null
           task_type?: string | null
@@ -3708,6 +3778,7 @@ export type Database = {
           agent_confidence?: string | null
           attempts?: number | null
           avg_relevance_score?: number | null
+          canonical_response?: string | null
           chunks_after_rerank?: number | null
           chunks_retrieved?: number | null
           citations_failed?: number | null
@@ -3746,6 +3817,7 @@ export type Database = {
           retrieval_latency_ms?: number | null
           retrieval_method?: string | null
           snippets_resolved?: number | null
+          source_map?: Json | null
           strip_rate?: number | null
           symbols_extracted?: number | null
           task_type?: string | null
@@ -3849,6 +3921,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      slack_integrations: {
+        Row: {
+          channel_name: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          notify_on_invite: boolean
+          notify_on_module_complete: boolean
+          notify_on_new_source: boolean
+          pack_id: string
+          updated_at: string
+          webhook_url: string
+        }
+        Insert: {
+          channel_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          notify_on_invite?: boolean
+          notify_on_module_complete?: boolean
+          notify_on_new_source?: boolean
+          pack_id: string
+          updated_at?: string
+          webhook_url: string
+        }
+        Update: {
+          channel_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          notify_on_invite?: boolean
+          notify_on_module_complete?: boolean
+          notify_on_new_source?: boolean
+          pack_id?: string
+          updated_at?: string
+          webhook_url?: string
+        }
+        Relationships: []
       }
       staleness_check_queue: {
         Row: {
@@ -4229,6 +4340,8 @@ export type Database = {
         Returns: undefined
       }
       clear_byok_provider: { Args: { _provider: string }; Returns: undefined }
+      decrement_reply_upvote: { Args: { reply_id: string }; Returns: undefined }
+      decrement_thread_upvote: { Args: { thread_id: string }; Returns: undefined }
       definition_search_v1:
         | {
             Args: {
@@ -4365,6 +4478,9 @@ export type Database = {
           source_id: string
         }[]
       }
+      increment_reply_upvote: { Args: { reply_id: string }; Returns: undefined }
+      increment_thread_reply_count: { Args: { thread_id: string }; Returns: undefined }
+      increment_thread_upvote: { Args: { thread_id: string }; Returns: undefined }
       is_cohort_member: {
         Args: { _cohort_id: string; _user_id: string }
         Returns: boolean

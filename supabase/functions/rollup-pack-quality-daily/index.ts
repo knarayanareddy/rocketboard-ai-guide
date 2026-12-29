@@ -16,13 +16,27 @@ Deno.serve(async (req) => {
   const corsHeaders = buildCorsHeaders(req, allowedOrigins);
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    const cronToken = Deno.env.get("CRON_AUTH_TOKEN");
+    const authHeader = req.headers.get("Authorization") || "";
+    const serviceKey = (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "").trim();
+    const cronToken = (Deno.env.get("CRON_AUTH_TOKEN") || "").trim();
+
+    // Fail closed: never compare against unset credentials ("Bearer undefined").
+    if (!serviceKey && !cronToken) {
+      console.error(
+        "[rollup-v1] Neither SUPABASE_SERVICE_ROLE_KEY nor CRON_AUTH_TOKEN is configured",
+      );
+      return jsonError(
+        500,
+        "server_misconfigured",
+        "Server is not configured.",
+        {},
+        corsHeaders,
+      );
+    }
 
     // Auth check: service_role or CRON_AUTH_TOKEN
-    const isAuthorized = authHeader === `Bearer ${serviceKey}` ||
-      (cronToken && authHeader === `Bearer ${cronToken}`);
+    const isAuthorized = (!!serviceKey && authHeader === `Bearer ${serviceKey}`) ||
+      (!!cronToken && authHeader === `Bearer ${cronToken}`);
 
     if (!isAuthorized) {
       return jsonError(

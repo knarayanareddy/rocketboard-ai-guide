@@ -1,8 +1,8 @@
-import { useCohort, CohortMemberProgress } from "@/hooks/useCohort";
+import { useCohort } from "@/hooks/useCohort";
 import { useAuth } from "@/hooks/useAuth";
 import { usePack } from "@/hooks/usePack";
 import { useNavigate } from "react-router-dom";
-import { Users, Flame, Trophy, TrendingUp, ChevronRight } from "lucide-react";
+import { Users, Flame, TrendingUp, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
@@ -43,7 +43,6 @@ export function CohortWidget() {
     .filter((m) => m.show_progress || m.user_id === user?.id)
     .sort((a, b) => b.progress_pct - a.progress_pct);
 
-  const myIndex = visibleMembers.findIndex((m) => m.user_id === user?.id);
   const avgProgress = visibleMembers.length > 0
     ? Math.round(visibleMembers.reduce((sum, m) => sum + m.progress_pct, 0) / visibleMembers.length)
     : 0;

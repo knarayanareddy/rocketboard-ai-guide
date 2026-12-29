@@ -1,4 +1,3 @@
-import React from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";

@@ -5,32 +5,43 @@ on:
     branches: [main]
     paths:
       - 'src/**'
+      - 'public/**'
+      - 'index.html'
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig*.json'
+      - 'vite.config.ts'
+      - 'tailwind.config.ts'
       - '.github/workflows/frontend-ci.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   validate:
-    name: Typecheck and Test
+    name: Typecheck, Lint, Test and Build
     runs-on: ubuntu-latest
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
 
       - name: Typecheck
-        run: npx tsc --noEmit
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
 
       - name: Run Tests
-        run: npx vitest run
+        run: npm test
+
+      - name: Build
+        run: npm run build

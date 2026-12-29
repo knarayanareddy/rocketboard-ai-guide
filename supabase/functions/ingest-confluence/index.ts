@@ -1,7 +1,11 @@
 import { astChunk } from "../_shared/ast-chunker.ts";
 import { getSourceCredential } from "../_shared/credentials.ts";
 import { assessChunkRedaction } from "../_shared/secret-patterns.ts";
-import { parseAndValidateExternalUrl } from "../_shared/external-url-policy.ts";
+import {
+  parseAndValidateExternalUrl,
+  safeFetch,
+  type URLPolicy,
+} from "../_shared/external-url-policy.ts";
 import {
   checkPackChunkCap,
   getRunCap,
@@ -31,6 +35,12 @@ import { requirePackRole } from "../_shared/pack-access.ts";
 
 // Normalization and chunking moved to shared modules
 
+function confluenceUrlPolicy(): Partial<URLPolicy> {
+  const allowedHosts =
+    Deno.env.get("ALLOWED_CONFLUENCE_HOSTS")?.split(",") || [];
+  return { allowedHostSuffixes: [".atlassian.net", ...allowedHosts], allowHttps: true };
+}
+
 async function fetchAllPages(
   baseUrl: string,
   spaceKey: string,
@@ -44,12 +54,12 @@ async function fetchAllPages(
       `${baseUrl}/wiki/api/v2/spaces/${spaceKey}/pages?limit=50&body-format=storage`;
     if (cursor) url += `&cursor=${cursor}`;
 
-    const resp = await fetch(url, {
+    const resp = await safeFetch(url, {
       headers: {
         Authorization: `Basic ${auth}`,
         Accept: "application/json",
       },
-    });
+    }, confluenceUrlPolicy());
 
     if (!resp.ok) {
       // Fallback to v1 API
@@ -92,12 +102,12 @@ async function fetchAllPagesV1(
     const url =
       `${baseUrl}/wiki/rest/api/content?spaceKey=${spaceKey}&type=page&limit=${limit}&start=${start}&expand=body.storage,title`;
 
-    const resp = await fetch(url, {
+    const resp = await safeFetch(url, {
       headers: {
         Authorization: `Basic ${auth}`,
         Accept: "application/json",
       },
-    });
+    }, confluenceUrlPolicy());
 
     if (!resp.ok) {
       const errText = await resp.text();
@@ -201,12 +211,10 @@ Deno.serve(async (req) => {
     // 2. Validate URL (SSRF Protection)
     let validatedBaseUrl: string;
     try {
-      const allowedHosts =
-        Deno.env.get("ALLOWED_CONFLUENCE_HOSTS")?.split(",") || [];
-      validatedBaseUrl = parseAndValidateExternalUrl(base_url, {
-        allowedHostSuffixes: [".atlassian.net", ...allowedHosts],
-        allowHttps: true,
-      });
+      validatedBaseUrl = parseAndValidateExternalUrl(
+        base_url,
+        confluenceUrlPolicy(),
+      );
       // Ensure no trailing slash
       validatedBaseUrl = validatedBaseUrl.replace(/\/$/, "");
     } catch (err: any) {
